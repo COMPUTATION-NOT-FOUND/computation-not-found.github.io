@@ -1,0 +1,20 @@
+---
+import Icon from "./Icon.astro";
+interface Props {
+  links: { demo?: string; code?: string; video?: string; download?: string; writeup?: string };
+  sleeps?: boolean;
+}
+const { links, sleeps = false } = Astro.props;
+---
+<ul class="links">
+  {links.demo && (
+    <li>
+      <a class="button primary" href={links.demo}><Icon name="external" />Open the demo</a>
+      {sleeps && <span class="note">Free hosting: may take ~30 s to wake up</span>}
+    </li>
+  )}
+  {links.video && <li><a class="button" href={links.video}><Icon name="play" />Watch the video</a></li>}
+  {links.download && <li><a class="button" href={links.download}><Icon name="download" />Download</a></li>}
+  {links.code && <li><a class="button" href={links.code}><Icon name="github" />Code</a></li>}
+  {links.writeup && <li><a class="button" href={links.writeup}><Icon name="file" />Write-up</a></li>}
+</ul>

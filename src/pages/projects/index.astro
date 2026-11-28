@@ -1,0 +1,17 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="Projects" description="Everything I've built, with a demo, video or download for each.">
+  <h1>Projects</h1>
+  <p class="lede">
+    Each one says up front whether you can open a live demo, watch a video or download it. Free
+    hosting sleeps, so live demos can take a few seconds to wake up.
+  </p>
+  <div class="grid" style="margin-top: 2rem">
+    {projects.map((p) => <ProjectCard project={p} />)}
+  </div>
+</Base>

@@ -1,0 +1,15 @@
+---
+import Icon from "./Icon.astro";
+---
+<button class="theme-toggle" type="button" aria-label="Switch between light and dark mode" data-theme-toggle>
+  <span class="when-light"><Icon name="moon" size={18} /></span>
+  <span class="when-dark"><Icon name="sun" size={18} /></span>
+</button>
+<script>
+  document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+    const root = document.documentElement;
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch {}
+  });
+</script>

@@ -1,0 +1,6 @@
+---
+interface Props { status: "live" | "video" | "download" | "code-only" | "soon" }
+const LABELS = { live: "Live demo", video: "Video", download: "Download", "code-only": "Code", soon: "Demo soon" };
+const { status } = Astro.props;
+---
+<span class={`badge badge-${status}`}><span class="dot" aria-hidden="true"></span>{LABELS[status]}</span>

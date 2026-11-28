@@ -1,0 +1,35 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import { showDraft, formatDate } from "../../site";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", ({ data }) => showDraft(data.draft));
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: CollectionEntry<"blog"> };
+const { title, date, tags, live, repo, draft } = post.data;
+const { Content } = await render(post);
+---
+<Base title={title}>
+  <a class="back" href="/blog/"><Icon name="arrowLeft" />All writing</a>
+  <header class="project-head">
+    <h1>{title}</h1>
+    <div class="post-meta">
+      <time datetime={date.toISOString()}>{formatDate(date)}</time>
+      {tags.length > 0 && <span>{tags.join(" · ")}</span>}
+      {draft && <span class="draft-flag">Draft (hidden on the live site)</span>}
+    </div>
+    {(live || repo) && (
+      <ul class="links">
+        {live && <li><a class="button primary" href={live}><Icon name="external" />Try it</a></li>}
+        {repo && <li><a class="button" href={repo}><Icon name="code" />Code</a></li>}
+      </ul>
+    )}
+  </header>
+  <article class="prose">
+    <Content />
+  </article>
+</Base>

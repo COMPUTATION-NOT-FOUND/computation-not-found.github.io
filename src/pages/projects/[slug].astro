@@ -1,0 +1,46 @@
+---
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import StatusBadge from "../../components/StatusBadge.astro";
+import ProjectLinks from "../../components/ProjectLinks.astro";
+import Icon from "../../components/Icon.astro";
+import { showDraft } from "../../site";
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects");
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props as { project: CollectionEntry<"projects"> };
+const { title, oneLiner, status, stack, links, cover, coverAlt, metrics, credit, sleeps } = project.data;
+const { Content } = await render(project);
+
+// A write-up link to a draft post would 404 on the live site, so drop it until the post is published.
+const visiblePosts = new Set(
+  (await getCollection("blog", ({ data }) => showDraft(data.draft))).map((p) => `/blog/${p.id}/`),
+);
+const shownLinks = links.writeup && !visiblePosts.has(links.writeup) ? { ...links, writeup: undefined } : links;
+---
+<Base title={title} description={oneLiner}>
+  <a class="back" href="/projects/"><Icon name="arrowLeft" />All projects</a>
+  <header class="project-head">
+    <StatusBadge status={status} />
+    <h1 style="margin-top: 0.75rem">{title}</h1>
+    <p class="lede">{oneLiner}</p>
+    {credit && <p class="credit">{credit}</p>}
+    <ul class="tags">{stack.map((s) => <li>{s}</li>)}</ul>
+    <ProjectLinks links={shownLinks} sleeps={sleeps} />
+  </header>
+
+  {metrics.length > 0 && <ul class="metric-strip">{metrics.map((m) => <li>{m}</li>)}</ul>}
+
+  {cover && (
+    <figure class="cover">
+      <img src={cover} alt={coverAlt ?? `Screenshot of ${title}`} loading="lazy" decoding="async" />
+    </figure>
+  )}
+
+  <article class="prose">
+    <Content />
+  </article>
+</Base>

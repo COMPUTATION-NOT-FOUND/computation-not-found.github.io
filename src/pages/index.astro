@@ -1,0 +1,58 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import Icon from "../components/Icon.astro";
+import { SITE, showDraft, formatDate } from "../site";
+
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const featured = projects.filter((p) => p.data.featured).slice(0, 3);
+const posts = (await getCollection("blog", ({ data }) => showDraft(data.draft)))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+---
+<Base>
+  <section class="intro">
+    <p class="eyebrow">Portfolio</p>
+    <!-- TODO(you): check this intro reads like you. -->
+    <h1>I build tools that make decisions clearer, and I check that they work.</h1>
+    <p class="lede">
+      I'm Muhammad Usman, a student at IBA Karachi. Below are things I've built: a planner for where
+      to put defibrillators, an air-quality forecaster that retrains itself every day, processor
+      simulators, and an app a whole class used for a strategy competition.
+    </p>
+    <div class="intro-links">
+      <a class="button primary" href="/projects/"><Icon name="arrowRight" />All projects</a>
+      <a class="button" href={SITE.github}><Icon name="github" />GitHub</a>
+      <a class="button" href="/about/"><Icon name="file" />About and CV</a>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h2>Featured</h2>
+    <a href="/projects/">All {projects.length} projects <Icon name="arrowRight" /></a>
+  </div>
+  <div class="grid">
+    {featured.map((p) => <ProjectCard project={p} />)}
+  </div>
+
+  {posts.length > 0 && (
+    <>
+      <div class="section-head">
+        <h2>Writing</h2>
+        <a href="/blog/">All posts <Icon name="arrowRight" /></a>
+      </div>
+      <ul class="post-list">
+        {posts.map((post) => (
+          <li>
+            <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+            <div class="post-meta">
+              <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+              {post.data.draft && <span class="draft-flag">Draft (hidden on the live site)</span>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</Base>

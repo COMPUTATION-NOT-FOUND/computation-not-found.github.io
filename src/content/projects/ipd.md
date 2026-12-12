@@ -11,10 +11,10 @@ links:
   hub: https://github.com/COMPUTATION-NOT-FOUND/ipd-hub-public
 cover: /images/ipd.svg
 coverAlt: Iterated Prisoner's Dilemma architecture diagram showing payoff matrix, 3 simulation modes, and ipd-app paired with ipd-hub-public.
-headlineMetric: "Used live by a university class · 581 automated tests"
+headlineMetric: "100+ student strategies collected · 581 automated tests"
 metrics:
+  - "100+ unique strategies in Fall 2026"
   - "3 modes: 1v1, N-Player & OS Sim"
-  - "Windows, macOS & Linux builds"
   - "Public self-hostable hub template"
   - "581 automated tests (app + hub)"
 featured: true
@@ -42,10 +42,12 @@ leaderboards without paying for heavy compute servers.
 
 ## Result
 
-Used live by an entire university class for multi-round strategy competitions. Both the
-desktop client (449 tests) and the public self-hostable tournament hub (132 tests) are open
-source under the MIT license so other courses can replicate the tournament out of the box.
+Used live by an IBA Operating Systems class in Fall 2026, collecting **100+ unique student
+strategies** across multi-round tournaments. Both the desktop client (449 tests) and the
+public self-hostable tournament hub (132 tests) are open source under the MIT license so
+other universities can recreate the tournament out of the box.
 
 ## What I'd do next
 
-Add step-by-step animated OS Gantt timelines alongside the round-by-round 1v1 replay tape.
+Finish **`ipd-os`**—evaluating the same Prisoner's Dilemma core policies inside a real Linux
+`sched_ext` kernel CPU scheduler using hardware performance counters *(report coming soon)*.

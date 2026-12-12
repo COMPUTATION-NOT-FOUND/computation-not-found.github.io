@@ -3,7 +3,7 @@ import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import Icon from "../components/Icon.astro";
-import { SITE, TRACKS, TRACK_ORDER, showDraft, formatDate } from "../site";
+import { SITE, TRACKS, TRACK_ORDER, UPCOMING_PROJECTS, showDraft, formatDate } from "../site";
 
 const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
 const byTrack = Object.fromEntries(
@@ -22,11 +22,11 @@ const posts = (await getCollection("blog", ({ data }) => showDraft(data.draft)))
   <section class="hero-section">
     <div class="wrap">
       <div class="hero-inner">
-        <p class="eyebrow">Muhammad Usman · IBA Karachi</p>
+        <p class="eyebrow">Muhammad Usman · IBA Karachi · Systems Research @ IBA</p>
         <h1 class="hero-title">AI &amp; Software Engineer</h1>
         <p class="hero-lede">
           I build applied optimization and ML systems, full-stack web applications, and cycle-accurate
-          hardware simulators. Every project below is backed by a live deployment or interactive browser sandbox.
+          hardware simulators. Every shipped project below is backed by a live deployment or interactive browser sandbox.
         </p>
 
         <div class="hero-actions">
@@ -49,6 +49,11 @@ const posts = (await getCollection("blog", ({ data }) => showDraft(data.draft)))
               </a>
             );
           })}
+          <a href="/projects/#upcoming" class="track-index-link">
+            <span class="track-index-num">04</span>
+            <span class="track-index-label">In Progress &amp; Research</span>
+            <span class="track-index-count">{UPCOMING_PROJECTS.length}</span>
+          </a>
         </nav>
       </div>
     </div>
@@ -82,12 +87,51 @@ const posts = (await getCollection("blog", ({ data }) => showDraft(data.draft)))
     );
   })}
 
+  <!-- 04 · COMPACT IN PROGRESS & RESEARCH STRIP -->
+  <section class="track-band">
+    <div class="wrap">
+      <header class="section-head">
+        <div class="section-title-block">
+          <span class="track-num">04</span>
+          <div>
+            <h2>In Progress &amp; Research</h2>
+            <p class="section-sub">Active FYP, Linux kernel scheduling research, compilers, and upcoming releases.</p>
+          </div>
+        </div>
+        <a href="/projects/#upcoming" class="section-more">
+          See all {UPCOMING_PROJECTS.length} <Icon name="arrowRight" size={14} />
+        </a>
+      </header>
+
+      <div class="upcoming-grid">
+        {UPCOMING_PROJECTS.slice(0, 4).map((item) => (
+          <article class="upcoming-card">
+            <div class="upcoming-top">
+              <span class="upcoming-domain">{item.domain}</span>
+              <span class="upcoming-status">{item.status}</span>
+            </div>
+            <h3>{item.title}</h3>
+            <p class="upcoming-desc">{item.summary}</p>
+            <div class="upcoming-foot">
+              <span class="upcoming-stack">{item.stack}</span>
+              {item.url && (
+                <a href={item.url} class="p-card-demo-link" target="_blank" rel="noopener noreferrer">
+                  {item.urlLabel ?? "View"} <Icon name="external" size={13} />
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
   {posts.length > 0 && (
-    <section class="track-band">
+    <section class="track-band is-tinted">
       <div class="wrap">
         <header class="section-head">
           <div class="section-title-block">
-            <span class="track-num">04</span>
+            <span class="track-num">05</span>
             <div>
               <h2>Writing</h2>
               <p class="section-sub">Notes on benchmarks, bugs found, and design trade-offs.</p>

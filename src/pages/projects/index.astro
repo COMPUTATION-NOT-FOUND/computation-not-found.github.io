@@ -2,33 +2,37 @@
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
-import { TRACKS, TRACK_ORDER } from "../../site";
+import Icon from "../../components/Icon.astro";
+import { TRACKS, TRACK_ORDER, UPCOMING_PROJECTS } from "../../site";
 
 const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
 const grouped = Object.fromEntries(
   TRACK_ORDER.map((id) => [id, projects.filter((p) => p.data.track === id)]),
 );
 ---
-<Base title="Projects" description="All 11 projects organized across AI & ML Engineering, Software Engineering, and Systems & Algorithms.">
+<Base title="Projects" description="All projects organized across AI & ML Engineering, Software Engineering, Systems & Algorithms, and ongoing research.">
   <section class="page-head-band">
     <div class="wrap">
       <div class="page-head-inner">
         <p class="eyebrow">Projects</p>
-        <h1>Selected &amp; Archived Work</h1>
+        <h1>Selected, Shipped &amp; Ongoing Work</h1>
         <p class="lede">
-          Organized by discipline across AI engineering, software engineering, and systems.
-          Click any project for the full write-up, or open its live deployment directly.
+          Organized by discipline across AI engineering, software engineering, and systems—followed by
+          active research, FYP, and upcoming releases.
         </p>
 
         <div class="filter-tabs" role="tablist" aria-label="Filter projects by discipline" id="archive-filter-bar">
           <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-track="all">
-            All <span>{projects.length}</span>
+            All <span>{projects.length + UPCOMING_PROJECTS.length}</span>
           </button>
           {TRACK_ORDER.map((id) => (
             <button type="button" class={`filter-tab tab-${id}`} role="tab" aria-selected="false" data-track={id}>
               {TRACKS[id].label} <span>{grouped[id].length}</span>
             </button>
           ))}
+          <button type="button" class="filter-tab" role="tab" aria-selected="false" data-track="upcoming">
+            In Progress &amp; Research <span>{UPCOMING_PROJECTS.length}</span>
+          </button>
         </div>
       </div>
     </div>
@@ -62,6 +66,42 @@ const grouped = Object.fromEntries(
       </section>
     );
   })}
+
+  <section id="upcoming" data-track-section="upcoming" class="track-band is-tinted">
+    <div class="wrap">
+      <header class="section-head">
+        <div class="section-title-block">
+          <span class="track-num">04</span>
+          <div>
+            <h2>In Progress &amp; Research</h2>
+            <p class="section-sub">Active Final Year Project, OS kernel research, compilers, and upcoming apps—including private commercial previews.</p>
+          </div>
+        </div>
+        <span class="track-count-note">{UPCOMING_PROJECTS.length} active</span>
+      </header>
+
+      <div class="upcoming-grid">
+        {UPCOMING_PROJECTS.map((item) => (
+          <article class="upcoming-card">
+            <div class="upcoming-top">
+              <span class="upcoming-domain">{item.domain}</span>
+              <span class="upcoming-status">{item.status}</span>
+            </div>
+            <h3>{item.title}</h3>
+            <p class="upcoming-desc">{item.summary}</p>
+            <div class="upcoming-foot">
+              <span class="upcoming-stack">{item.stack}</span>
+              {item.url && (
+                <a href={item.url} class="p-card-demo-link" target="_blank" rel="noopener noreferrer">
+                  {item.urlLabel ?? "View"} <Icon name="external" size={13} />
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
 </Base>
 
 <script is:inline>
@@ -84,7 +124,7 @@ const grouped = Object.fromEntries(
   tabs.forEach((t) => t.addEventListener("click", () => apply(t.dataset.track)));
 
   const hash = location.hash.replace("#", "");
-  if (["ai", "swe", "systems"].includes(hash)) {
+  if (["ai", "swe", "systems", "upcoming"].includes(hash)) {
     const target = document.getElementById(hash);
     if (target) target.scrollIntoView({ behavior: "instant" });
   }

@@ -1,16 +1,16 @@
 ---
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
-import { SITE } from "../site";
+import { SITE, ORGANIZATIONS } from "../site";
 ---
-<Base title="About" description="Who I am, how I approach engineering problems, and the tools I work with.">
+<Base title="About" description="Experience, organizations, and technical stack across AI engineering, software engineering, and systems.">
   <section class="page-head-band">
     <div class="wrap case-wrap">
       <p class="eyebrow">About</p>
       <h1>Muhammad Usman</h1>
       <p class="lede">
         Computer Science student at IBA Karachi working across applied AI engineering, full-stack
-        software systems, and low-level architecture. I prefer problems where clear modeling,
+        software systems, and operating systems research. I prefer problems where clear modeling,
         measurement, and clean interfaces make a decision visibly better.
       </p>
       <ul class="links">
@@ -27,6 +27,87 @@ import { SITE } from "../site";
         <div class="section-title-block">
           <span class="track-num">01</span>
           <div>
+            <h2>Experience</h2>
+            <p class="section-sub">Operating systems research, teaching, and enterprise engineering.</p>
+          </div>
+        </div>
+      </header>
+
+      <ol class="exp-list">
+        <li>
+          <div class="exp-head">
+            <strong>Teaching Assistant — Operating Systems</strong>
+            <span>Aug 2026 – Dec 2026 · IBA Karachi</span>
+          </div>
+          <p>Automated homework workflows with CS50 Classroom (<code>classroom50</code>), deployed <code>ipd-app</code> and the tournament hub live collecting 100+ unique student strategies, and researching <code>ipd-os</code> (Linux <code>sched_ext</code> CPU scheduler; report forthcoming).</p>
+        </li>
+        <li>
+          <div class="exp-head">
+            <strong>Operating Systems Research Intern (Sponsored by MERL)</strong>
+            <span>Jun 2026 – Jul 2026 · IBA Karachi</span>
+          </div>
+          <p>Extended the <code>xv6</code> OS kernel with security hardening features and investigated distributed model inference across networked machines.</p>
+        </li>
+        <li>
+          <div class="exp-head">
+            <strong>Database Development Intern</strong>
+            <span>Jul 2025 – Aug 2025 · Alchemy Technologies</span>
+          </div>
+          <p>Built Oracle Pro*C applications embedding SQL into C for automated enterprise reporting and mentored two Final Year Project students on MVP architecture.</p>
+        </li>
+        <li>
+          <div class="exp-head">
+            <strong>Teaching Assistant — Computational Thinking</strong>
+            <span>Aug 2024 – Nov 2024 · IBA Karachi</span>
+          </div>
+          <p>Supported coursework and weekly office hours for 200 students and designed a 16-bit CPU benchmark digital circuit for block load and matrix multiplication.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="track-band">
+    <div class="wrap case-wrap">
+      <header class="section-head">
+        <div class="section-title-block">
+          <span class="track-num">02</span>
+          <div>
+            <h2>Organizations &amp; Research Groups</h2>
+            <p class="section-sub">Labs, open-source orgs, and technical writing communities.</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="org-list">
+        {ORGANIZATIONS.map((org) => (
+          <div class="org-row">
+            <div>
+              <strong>{org.name}</strong>
+              <span class="org-role">{org.role}</span>
+              <p>{org.summary}</p>
+            </div>
+            <div class="org-links">
+              <a href={org.url} class="p-card-demo-link" target="_blank" rel="noopener noreferrer">
+                Visit <Icon name="external" size={13} />
+              </a>
+              {org.secondaryUrl && (
+                <a href={org.secondaryUrl} class="p-card-demo-link" target="_blank" rel="noopener noreferrer">
+                  {org.secondaryLabel} <Icon name="external" size={13} />
+                </a>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="track-band is-tinted">
+    <div class="wrap case-wrap">
+      <header class="section-head">
+        <div class="section-title-block">
+          <span class="track-num">03</span>
+          <div>
             <h2>Tools &amp; Disciplines</h2>
             <p class="section-sub">Core technologies grouped by engineering track.</p>
           </div>
@@ -36,15 +117,15 @@ import { SITE } from "../site";
       <div class="stack-columns">
         <div class="stack-col">
           <h3 class="track-label-ai">AI &amp; ML Engineering</h3>
-          <p>PyTorch, XGBoost, LightGBM, CatBoost, Optuna, PuLP / CBC, OR-Tools CP-SAT, RAG &amp; citation grounding, H3 spatial modeling.</p>
+          <p>PyTorch, XGBoost, LightGBM, CatBoost, Optuna, LiteRT, ONNX Runtime, PuLP / CBC, OR-Tools CP-SAT, RAG &amp; citation grounding, H3 spatial modeling.</p>
         </div>
         <div class="stack-col">
           <h3 class="track-label-swe">Software Engineering</h3>
-          <p>Python, TypeScript, Next.js, Flask, HTMX, Oracle PL/SQL, MongoDB Atlas, Firebase &amp; security rules, PyInstaller, Jest &amp; Pytest.</p>
+          <p>Python, TypeScript, Kotlin, Next.js, Flask, HTMX, Jetpack Compose, Oracle PL/SQL (Pro*C), MongoDB Atlas, Firebase, SQLite, PyInstaller, Jest &amp; Pytest.</p>
         </div>
         <div class="stack-col">
           <h3 class="track-label-systems">Systems &amp; Algorithms</h3>
-          <p>C++17, WebAssembly (Emscripten), SystemVerilog RTL, RISC-V (RV32I), MPI, OpenMP, DAWG automata, Linux &amp; Docker.</p>
+          <p>C, C++17, WebAssembly (Emscripten), SystemVerilog RTL, RISC-V (RV32I), Linux (<code>sched_ext</code>, <code>xv6</code>), MPI, OpenMP, DAWG automata, Compilers, Docker.</p>
         </div>
       </div>
     </div>

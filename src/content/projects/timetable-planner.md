@@ -1,6 +1,6 @@
 ---
 title: Clash-Free Timetable Planner
-oneLiner: Constraint-solver web app (OR-Tools CP-SAT) that enumerates every clash-free weekly schedule for university courses, personal routines, or team shifts.
+oneLiner: OR-Tools CP-SAT constraint solver that finds every clash-free weekly timetable for university courses, routines, or shifts.
 track: swe
 status: live
 stack: [Python, OR-Tools CP-SAT, Flask, HTMX, Tailwind]

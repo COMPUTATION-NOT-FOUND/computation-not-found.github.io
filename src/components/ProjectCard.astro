@@ -2,69 +2,47 @@
 import type { CollectionEntry } from "astro:content";
 import StatusBadge from "./StatusBadge.astro";
 import Icon from "./Icon.astro";
-import { TRACKS } from "../site";
 
 interface Props {
   project: CollectionEntry<"projects">;
 }
 const { project } = Astro.props;
-const { title, oneLiner, track, status, stack, headlineMetric, metrics, cover, coverAlt, links, stale, interactiveDemo } = project.data;
-const trackInfo = TRACKS[track];
-const shownStack = stack.slice(0, 3);
-const extraStack = stack.length - shownStack.length;
+const { title, oneLiner, track, status, headlineMetric, metrics, cover, coverAlt, links, stale, interactiveDemo } = project.data;
 const metricText = headlineMetric ?? metrics[0];
 const projectHref = `/projects/${project.id}/`;
 const demoHref = links.demo ?? (interactiveDemo ? `${projectHref}#interactive-demo` : undefined);
 const demoIsExternal = Boolean(links.demo);
 ---
-<article class={`p-card track-${track}`} data-track={track} data-featured={project.data.featured ? "1" : "0"}>
-  <a href={projectHref} class="p-card-media" tabindex="-1" aria-hidden="true">
+<article class={`p-card track-${track}`}>
+  <div class="p-card-media">
     {cover ? (
       <img src={cover} alt={coverAlt ?? `Preview of ${title}`} loading="lazy" decoding="async" />
     ) : (
       <div class="p-card-fallback">{title}</div>
     )}
-    <div class="p-card-overlays">
-      <span class={`track-pill track-pill-${track}`}>{track === "ai" ? "AI Eng" : track === "swe" ? "Software Eng" : "Systems"}</span>
-      <StatusBadge status={status} compact />
-    </div>
-  </a>
+  </div>
 
   <div class="p-card-body">
-    <div class="p-card-title-row">
-      <h3><a href={projectHref}>{title}</a></h3>
-      {stale && <span class="stale-chip" title="Older course project released as submitted">Baseline</span>}
+    <div class="p-card-head">
+      <h3><a href={projectHref} class="card-stretch">{title}</a></h3>
+      <div class="p-card-meta-badges">
+        {stale && <span class="stale-label">Baseline</span>}
+        <StatusBadge status={status} />
+      </div>
     </div>
+
     <p class="p-card-desc">{oneLiner}</p>
 
-    {metricText && (
-      <div class="p-card-kpi">
-        <span class="kpi-dot" aria-hidden="true"></span>
-        <span>{metricText}</span>
-      </div>
-    )}
-
-    <ul class="p-card-tags" aria-label="Tech stack">
-      {shownStack.map((s) => <li>{s}</li>)}
-      {extraStack > 0 && <li class="tag-more">+{extraStack}</li>}
-    </ul>
-
-    <div class="p-card-actions">
-      <a href={projectHref} class="card-btn card-btn-main">
-        Case study <Icon name="arrowRight" size={14} />
-      </a>
+    <div class="p-card-foot">
+      {metricText && <span class="p-card-metric">{metricText}</span>}
       {demoHref && (
         <a
           href={demoHref}
-          class="card-btn card-btn-demo"
+          class="p-card-demo-link"
           target={demoIsExternal ? "_blank" : undefined}
           rel={demoIsExternal ? "noopener noreferrer" : undefined}
         >
-          {demoIsExternal ? (
-            <>Live demo <Icon name="external" size={14} /></>
-          ) : (
-            <>Try sandbox <Icon name="flask" size={14} /></>
-          )}
+          {demoIsExternal ? <>Live app <Icon name="external" size={13} /></> : <>Try sandbox <Icon name="arrowRight" size={13} /></>}
         </a>
       )}
     </div>

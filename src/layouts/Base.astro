@@ -16,8 +16,6 @@ const pageTitle = title ? `${title} · ${SITE.name}` : SITE.title;
 const path = Astro.url.pathname;
 const nav = [
   { href: "/projects/", label: "Projects" },
-  { href: "/projects/#ai", label: "AI Eng", match: false, desktopOnly: true },
-  { href: "/projects/#swe", label: "Software Eng", match: false, desktopOnly: true },
   { href: "/blog/", label: "Writing" },
   { href: "/about/", label: "About" },
 ];
@@ -51,18 +49,12 @@ const canonical = new URL(path, Astro.site);
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap header-row">
-        <a href="/" class="wordmark">
-          <span class="wordmark-badge">{SITE.shortName}</span>
-          <span class="wordmark-full">{SITE.name}</span>
-        </a>
+        <a href="/" class="wordmark">{SITE.name}</a>
         <nav aria-label="Main">
           <ul>
             {nav.map((n) => (
-              <li class={n.desktopOnly ? "nav-desktop-only" : undefined}>
-                <a
-                  href={n.href}
-                  aria-current={n.match !== false && path.startsWith(n.href) ? "page" : undefined}
-                >
+              <li>
+                <a href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined}>
                   {n.label}
                 </a>
               </li>
@@ -70,8 +62,8 @@ const canonical = new URL(path, Astro.site);
           </ul>
         </nav>
         <div class="header-right">
-          <a href={SITE.github} class="header-gh" target="_blank" rel="noopener noreferrer">
-            <Icon name="github" size={15} /><span>GitHub</span>
+          <a href={SITE.github} class="icon-btn" aria-label="GitHub profile" target="_blank" rel="noopener noreferrer">
+            <Icon name="github" size={17} />
           </a>
           <ThemeToggle />
         </div>
@@ -83,33 +75,18 @@ const canonical = new URL(path, Astro.site);
     </main>
 
     <footer class="site-footer">
-      <div class="wrap footer-grid">
-        <div class="footer-brand">
-          <span class="wordmark-badge">{SITE.shortName}</span>
-          <p>AI engineering, full-stack software systems, and low-level simulators—built and verified at IBA Karachi.</p>
+      <div class="wrap footer-row">
+        <div class="footer-id">
+          <strong>{SITE.name}</strong>
+          <span>IBA Karachi · AI &amp; Software Engineering</span>
         </div>
-        <div class="footer-col">
-          <h4>Tracks</h4>
-          <ul>
-            <li><a href="/projects/#ai">01 · AI &amp; ML Engineering</a></li>
-            <li><a href="/projects/#swe">02 · Software Engineering</a></li>
-            <li><a href="/projects/#systems">03 · Systems &amp; Algorithms</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Links</h4>
-          <ul>
-            <li><a href="/projects/">All 11 Projects</a></li>
-            <li><a href="/about/">About &amp; Stack</a></li>
-            <li><a href={SITE.github} target="_blank" rel="noopener noreferrer"><Icon name="github" size={14} /> GitHub</a></li>
-          </ul>
-        </div>
-        <div class="footer-top">
-          <a href="#top" class="top-btn" aria-label="Back to top"><Icon name="arrowUp" size={16} /></a>
-        </div>
-      </div>
-      <div class="wrap footer-bottom">
-        <span>{SITE.name} · Built with Astro (static HTML, fast previews)</span>
+        <ul class="footer-links">
+          <li><a href="/projects/#ai">AI Engineering</a></li>
+          <li><a href="/projects/#swe">Software Engineering</a></li>
+          <li><a href="/projects/#systems">Systems</a></li>
+          <li><a href="/about/">About</a></li>
+          <li><a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
       </div>
     </footer>
   </body>

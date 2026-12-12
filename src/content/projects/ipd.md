@@ -1,6 +1,6 @@
 ---
 title: Prisoner's Dilemma Tournament Suite
-oneLiner: Cross-platform strategy lab (1v1, N-Player, OS CPU scheduler sim) paired with a self-hostable Firebase tournament hub used by a real university class.
+oneLiner: Cross-platform Prisoner's Dilemma lab (1v1, N-Player, OS scheduler sim) paired with a self-hostable Firebase tournament hub.
 track: swe
 status: sandbox
 interactiveDemo: ipd

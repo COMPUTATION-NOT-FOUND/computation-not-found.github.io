@@ -1,6 +1,6 @@
 ---
 title: Karachi Air-Quality Forecaster
-oneLiner: Automated 24/48/72-hour AQI forecasting pipeline for Karachi that retrains daily and promotes models only through strict champion gates.
+oneLiner: Automated 72-hour air-quality forecast for Karachi that retrains daily and promotes models only through strict gates.
 track: ai
 status: live
 stack: [Python, XGBoost, LightGBM, CatBoost, MongoDB Atlas, GitHub Actions, Streamlit]

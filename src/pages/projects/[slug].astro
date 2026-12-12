@@ -52,46 +52,50 @@ const visiblePosts = new Set(
 const shownLinks = links.writeup && !visiblePosts.has(links.writeup) ? { ...links, writeup: undefined } : links;
 ---
 <Base title={title} description={oneLiner}>
-  <section class={`band band-grid case-hero case-hero-${track}`}>
-    <div class="wrap">
-      <a class="back" href={`/projects/#${track}`}><Icon name="arrowLeft" size={15} /> Back to {trackInfo.label}</a>
+  <section class="case-head-band">
+    <div class="wrap case-wrap">
+      <a class="back" href={`/projects/#${track}`}>
+        <Icon name="arrowLeft" size={14} /> {trackInfo.label}
+      </a>
 
-      <div class="case-banner">
-        <div class="badge-row">
-          <span class={`track-pill track-pill-${track}`}>{trackInfo.num} · {trackInfo.label}</span>
-          <StatusBadge status={status} />
-          {stale && <span class="badge badge-stale"><span class="dot" aria-hidden="true"></span>Course Baseline</span>}
-        </div>
-
-        <h1>{title}</h1>
-        <p class="lede">{oneLiner}</p>
-        {credit && <p class="credit">{credit}</p>}
-
-        <ul class="tags">{stack.map((s) => <li>{s}</li>)}</ul>
-        <ProjectLinks links={shownLinks} sleeps={sleeps} hasSandbox={Boolean(interactiveDemo)} />
+      <div class="case-meta-row">
+        <span class={`track-label track-label-${track}`}>{trackInfo.num} · {trackInfo.label}</span>
+        <StatusBadge status={status} />
+        {stale && <span class="stale-label">Course Baseline</span>}
       </div>
 
-      {metrics.length > 0 && (
-        <ul class="metric-strip">
-          {metrics.map((m) => <li>{m}</li>)}
-        </ul>
-      )}
+      <h1>{title}</h1>
+      <p class="lede">{oneLiner}</p>
+      {credit && <p class="credit">{credit}</p>}
+
+      <ProjectLinks links={shownLinks} sleeps={sleeps} hasSandbox={Boolean(interactiveDemo)} />
+
+      <div class="case-facts">
+        {metrics.length > 0 && (
+          <ul class="fact-list" aria-label="Key results">
+            {metrics.map((m) => <li>{m}</li>)}
+          </ul>
+        )}
+        <p class="stack-line">
+          <span>Stack</span>
+          {stack.join(" · ")}
+        </p>
+      </div>
 
       {stale && (
         <aside class="stale-notice" aria-label="Course baseline notice">
-          <Icon name="history" size={18} />
-          <div>
-            <strong>Released as submitted (honest baseline).</strong>
-            <p>{staleNote ?? "Older work published as submitted with revised documentation."}</p>
-          </div>
+          <Icon name="history" size={16} />
+          <p>
+            <strong>Released as submitted.</strong> {staleNote ?? "Older work published as submitted with revised documentation."}
+          </p>
         </aside>
       )}
     </div>
   </section>
 
   {interactiveDemo && (
-    <section class="band band-tinted demo-band" id="interactive-demo">
-      <div class="wrap">
+    <section class="demo-section" id="interactive-demo">
+      <div class="wrap case-wrap">
         {interactiveDemo === "ipd" && <IpdDemo />}
         {interactiveDemo === "aed" && <AedDemo />}
         {interactiveDemo === "rpi" && <RpiClusterDemo />}
@@ -100,8 +104,8 @@ const shownLinks = links.writeup && !visiblePosts.has(links.writeup) ? { ...link
     </section>
   )}
 
-  <section class="band case-body-band">
-    <div class="wrap case-body-wrap">
+  <section class="case-body-section">
+    <div class="wrap case-wrap">
       {cover && !interactiveDemo && (
         <figure class="cover">
           <img src={cover} alt={coverAlt ?? `Screenshot of ${title}`} loading="eager" decoding="async" />
@@ -122,14 +126,14 @@ const shownLinks = links.writeup && !visiblePosts.has(links.writeup) ? { ...link
 
       <nav class="case-pager" aria-label="Adjacent projects">
         {prev ? (
-          <a href={`/projects/${prev.id}/`} class="pager-card">
-            <span class="pager-dir"><Icon name="arrowLeft" size={14} /> Previous project</span>
+          <a href={`/projects/${prev.id}/`} class="pager-link">
+            <span class="pager-dir"><Icon name="arrowLeft" size={13} /> Previous</span>
             <strong>{prev.data.title}</strong>
           </a>
         ) : <div />}
         {next ? (
-          <a href={`/projects/${next.id}/`} class="pager-card pager-next">
-            <span class="pager-dir">Next project <Icon name="arrowRight" size={14} /></span>
+          <a href={`/projects/${next.id}/`} class="pager-link pager-next">
+            <span class="pager-dir">Next <Icon name="arrowRight" size={13} /></span>
             <strong>{next.data.title}</strong>
           </a>
         ) : <div />}

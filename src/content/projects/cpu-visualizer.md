@@ -1,6 +1,6 @@
 ---
 title: CPU Visualizer (SAP-1 & RV32I)
-oneLiner: Cycle-accurate browser simulator for an 8-bit SAP-1 and a 5-stage pipelined RISC-V processor—step forward, step back, and trace every hazard.
+oneLiner: Cycle-accurate browser simulator for 8-bit SAP-1 and 5-stage RISC-V processors—step forward, step back, and trace hazards.
 track: systems
 status: live
 stack: [SystemVerilog, JavaScript, ES Modules, RISC-V]

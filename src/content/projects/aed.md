@@ -1,21 +1,23 @@
 ---
 title: Singapore AED Siting Optimizer
-oneLiner: Ranked install queue for public defibrillators in Singapore maximizing marginal cardiac-arrest coverage with live pin/veto overrides.
+oneLiner: Ranked install queue for public defibrillators in Singapore that maximizes marginal cardiac-arrest coverage with pin/veto overrides.
 track: ai
-status: sandbox
+status: live
 interactiveDemo: aed
 stack: [Python, PuLP, H3, OpenStreetMap, Streamlit]
 links:
+  demo: https://sgtdp-aed-intelligence-mqhejpdxwgtefbtcwz4gzy.streamlit.app/
   video: https://drive.google.com/drive/folders/16GgX-GL3ixS64YvcARlywA2eMAXyUuKW?usp=sharing
   code: https://github.com/COMPUTATION-NOT-FOUND/SGTDP-aed-intelligence
 cover: /images/aed.svg
 coverAlt: Toa Payoh coverage map showing existing AEDs, 126 m walking reach, and ranked optimal candidate sites.
-headlineMetric: "56.9% coverage vs 47.0% today · ≥ 99.3% of optimal"
+headlineMetric: "56.9% vs 47.0% baseline · ≥99.3% of optimal"
 metrics:
   - "56.9% coverage vs 47.0% today"
   - "+9.2 pp over demand ranking"
   - "greedy ≥ 99.3% of optimal"
   - "142 automated tests"
+sleeps: true
 featured: true
 order: 1
 ---
@@ -57,6 +59,5 @@ across four planning areas, backed by 142 automated tests.
 
 ## What I'd do next
 
-Use real walking routes instead of a detour factor, add building opening hours so 24/7
-access is modeled explicitly, and redeploy the full multi-district Streamlit app onto a
-persistent host.
+Use real walking routes instead of a detour factor and add building opening hours so 24/7
+access is modeled explicitly.

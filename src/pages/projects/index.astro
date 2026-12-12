@@ -9,25 +9,27 @@ const grouped = Object.fromEntries(
   TRACK_ORDER.map((id) => [id, projects.filter((p) => p.data.track === id)]),
 );
 ---
-<Base title="Projects" description="All 11 projects chunked across AI & ML Engineering, Software Engineering, and Systems & Algorithms—each with a live app or interactive sandbox.">
-  <section class="band band-grid page-hero">
+<Base title="Projects" description="All 11 projects organized across AI & ML Engineering, Software Engineering, and Systems & Algorithms.">
+  <section class="page-head-band">
     <div class="wrap">
-      <span class="eyebrow">Project Archive · Organized by Discipline</span>
-      <h1>All Projects</h1>
-      <p class="lede">
-        Chunked by engineering track so you can scan directly to what matters. Every project includes
-        either a hosted live app or an embedded interactive browser sandbox—no repo cloning required.
-      </p>
+      <div class="page-head-inner">
+        <p class="eyebrow">Projects</p>
+        <h1>Selected &amp; Archived Work</h1>
+        <p class="lede">
+          Organized by discipline across AI engineering, software engineering, and systems.
+          Click any project for the full write-up, or open its live deployment directly.
+        </p>
 
-      <div class="filter-bar" role="tablist" aria-label="Filter project tracks" id="archive-filter-bar">
-        <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-track="all">
-          All Tracks <span>{projects.length}</span>
-        </button>
-        {TRACK_ORDER.map((id) => (
-          <button type="button" class={`filter-tab tab-${id}`} role="tab" aria-selected="false" data-track={id}>
-            {TRACKS[id].num} · {TRACKS[id].label} <span>{grouped[id].length}</span>
+        <div class="filter-tabs" role="tablist" aria-label="Filter projects by discipline" id="archive-filter-bar">
+          <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-track="all">
+            All <span>{projects.length}</span>
           </button>
-        ))}
+          {TRACK_ORDER.map((id) => (
+            <button type="button" class={`filter-tab tab-${id}`} role="tab" aria-selected="false" data-track={id}>
+              {TRACKS[id].label} <span>{grouped[id].length}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   </section>
@@ -39,19 +41,21 @@ const grouped = Object.fromEntries(
       <section
         id={id}
         data-track-section={id}
-        class={`band ${idx % 2 === 0 ? "band-tinted" : "band-grid"} track-section`}
+        class={`track-band ${idx % 2 === 0 ? "is-tinted" : ""}`}
       >
         <div class="wrap">
-          <div class="track-header">
-            <span class={`sec-num sec-num-${id}`}>{info.num}</span>
-            <div>
-              <h2>{info.label}</h2>
-              <p class="macro-sub">{info.description}</p>
+          <header class="section-head">
+            <div class="section-title-block">
+              <span class={`track-num track-num-${id}`}>{info.num}</span>
+              <div>
+                <h2>{info.label}</h2>
+                <p class="section-sub">{info.description}</p>
+              </div>
             </div>
-            <span class="track-counter">{items.length} projects</span>
-          </div>
+            <span class="track-count-note">{items.length} projects</span>
+          </header>
 
-          <div class="project-grid project-grid-2">
+          <div class="card-grid">
             {items.map((p) => <ProjectCard project={p} />)}
           </div>
         </div>
@@ -79,7 +83,6 @@ const grouped = Object.fromEntries(
 
   tabs.forEach((t) => t.addEventListener("click", () => apply(t.dataset.track)));
 
-  // Respect URL hash (#ai, #swe, #systems) on arrival without hiding other tracks permanently
   const hash = location.hash.replace("#", "");
   if (["ai", "swe", "systems"].includes(hash)) {
     const target = document.getElementById(hash);

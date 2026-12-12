@@ -1,6 +1,6 @@
 ---
 title: Word Engine (C++17 → WASM)
-oneLiner: Compressed DAWG word-search engine compiled to WebAssembly that solves a 2000×2000 grid in 0.87 s and powers two browser games.
+oneLiner: C++17 DAWG search engine compiled to WebAssembly that solves a 2000×2000 letter grid in 0.87 s and powers two games.
 track: systems
 status: live
 stack: [C++17, WebAssembly, Emscripten, JavaScript]

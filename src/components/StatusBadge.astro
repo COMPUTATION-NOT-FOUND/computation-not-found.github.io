@@ -1,26 +1,17 @@
 ---
 interface Props {
   status: "live" | "sandbox" | "video" | "download" | "code-only" | "soon";
-  compact?: boolean;
 }
 const LABELS = {
-  live: "Live App",
-  sandbox: "Interactive Sandbox",
-  video: "Video Demo",
-  download: "Desktop App",
-  "code-only": "Code + Report",
-  soon: "Demo Soon",
-};
-const COMPACT_LABELS = {
-  live: "Live App",
+  live: "Live",
   sandbox: "Sandbox",
   video: "Video",
   download: "Desktop",
   "code-only": "Code",
   soon: "Soon",
 };
-const { status, compact = false } = Astro.props;
+const { status } = Astro.props;
 ---
-<span class={`badge badge-${status}`}>
-  <span class="dot" aria-hidden="true"></span>{compact ? COMPACT_LABELS[status] : LABELS[status]}
+<span class={`status status-${status}`}>
+  <span class="status-dot" aria-hidden="true"></span>{LABELS[status]}
 </span>

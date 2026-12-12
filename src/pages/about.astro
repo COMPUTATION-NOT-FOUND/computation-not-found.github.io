@@ -3,66 +3,48 @@ import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import { SITE } from "../site";
 ---
-<Base title="About" description="Who I am, how I engineer software and AI systems, and the stack I work with.">
-  <section class="band band-grid page-hero">
-    <div class="wrap">
-      <span class="eyebrow">About · IBA Karachi</span>
+<Base title="About" description="Who I am, how I approach engineering problems, and the tools I work with.">
+  <section class="page-head-band">
+    <div class="wrap case-wrap">
+      <p class="eyebrow">About</p>
       <h1>Muhammad Usman</h1>
       <p class="lede">
-        Computer Science student at IBA Karachi focused on problems where mathematical rigor and
-        clean software engineering change a real decision—from siting defibrillators and scheduling
-        courses to running verified processors and class-wide strategy tournaments.
+        Computer Science student at IBA Karachi working across applied AI engineering, full-stack
+        software systems, and low-level architecture. I prefer problems where clear modeling,
+        measurement, and clean interfaces make a decision visibly better.
       </p>
       <ul class="links">
-        {SITE.cv && <li><a class="button primary" href={SITE.cv}><Icon name="download" />Download CV (PDF)</a></li>}
-        <li><a class="button primary" href="/projects/"><Icon name="arrowRight" />Browse projects by track</a></li>
-        <li><a class="button" href={SITE.github} target="_blank" rel="noopener noreferrer"><Icon name="github" />GitHub</a></li>
+        {SITE.cv && <li><a class="button primary" href={SITE.cv}><Icon name="download" size={15} />Download CV</a></li>}
+        <li><a class="button primary" href="/projects/">Browse projects <Icon name="arrowRight" size={15} /></a></li>
+        <li><a class="button" href={SITE.github} target="_blank" rel="noopener noreferrer"><Icon name="github" size={15} />GitHub</a></li>
       </ul>
     </div>
   </section>
 
-  <section class="band band-tinted">
-    <div class="wrap">
-      <div class="macro-head">
-        <div class="macro-title-group">
-          <span class="sec-num">01</span>
+  <section class="track-band is-tinted">
+    <div class="wrap case-wrap">
+      <header class="section-head">
+        <div class="section-title-block">
+          <span class="track-num">01</span>
           <div>
-            <h2>Technical Stack</h2>
-            <p class="macro-sub">Organized across AI Engineering, Software Engineering, and Systems.</p>
+            <h2>Tools &amp; Disciplines</h2>
+            <p class="section-sub">Core technologies grouped by engineering track.</p>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div class="domain-grid">
-        <div class="domain-card domain-ai">
-          <div class="domain-card-head">
-            <Icon name="sparkles" size={18} />
-            <h3>AI &amp; ML Engineering</h3>
-          </div>
-          <ul class="skill-chips">
-            <li>PyTorch</li><li>XGBoost</li><li>LightGBM</li><li>CatBoost</li>
-            <li>Optuna</li><li>PuLP / CBC</li><li>OR-Tools CP-SAT</li><li>RAG &amp; Evaluation</li><li>H3 Spatial</li>
-          </ul>
+      <div class="stack-columns">
+        <div class="stack-col">
+          <h3 class="track-label-ai">AI &amp; ML Engineering</h3>
+          <p>PyTorch, XGBoost, LightGBM, CatBoost, Optuna, PuLP / CBC, OR-Tools CP-SAT, RAG &amp; citation grounding, H3 spatial modeling.</p>
         </div>
-        <div class="domain-card domain-swe">
-          <div class="domain-card-head">
-            <Icon name="layers" size={18} />
-            <h3>Software Engineering</h3>
-          </div>
-          <ul class="skill-chips">
-            <li>Python</li><li>TypeScript</li><li>Next.js</li><li>Flask &amp; HTMX</li>
-            <li>Oracle PL/SQL</li><li>MongoDB Atlas</li><li>Firebase</li><li>PyInstaller</li><li>Jest / Pytest</li>
-          </ul>
+        <div class="stack-col">
+          <h3 class="track-label-swe">Software Engineering</h3>
+          <p>Python, TypeScript, Next.js, Flask, HTMX, Oracle PL/SQL, MongoDB Atlas, Firebase &amp; security rules, PyInstaller, Jest &amp; Pytest.</p>
         </div>
-        <div class="domain-card domain-systems">
-          <div class="domain-card-head">
-            <Icon name="cpu" size={18} />
-            <h3>Systems &amp; Algorithms</h3>
-          </div>
-          <ul class="skill-chips">
-            <li>C++17</li><li>WebAssembly</li><li>SystemVerilog</li><li>RISC-V (RV32I)</li>
-            <li>MPI</li><li>OpenMP</li><li>DAWG / Search</li><li>Docker &amp; Linux</li>
-          </ul>
+        <div class="stack-col">
+          <h3 class="track-label-systems">Systems &amp; Algorithms</h3>
+          <p>C++17, WebAssembly (Emscripten), SystemVerilog RTL, RISC-V (RV32I), MPI, OpenMP, DAWG automata, Linux &amp; Docker.</p>
         </div>
       </div>
     </div>

@@ -4,7 +4,7 @@ oneLiner: A web app for university societies to run events, from proposal and ap
 status: live
 stack: [Next.js, TypeScript, Firebase]
 links:
-  demo: https://event-management-system-ten-rho.vercel.app
+  demo: https://event-management-system-three-hazel.vercel.app
   code: https://github.com/COMPUTATION-NOT-FOUND/event-management-system
 metrics:
   - "3 one-click demo roles"

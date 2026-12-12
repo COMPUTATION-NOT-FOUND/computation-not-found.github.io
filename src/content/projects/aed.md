@@ -3,14 +3,13 @@ title: Singapore AED Siting Optimizer
 oneLiner: Ranked install queue for public defibrillators in Singapore that maximizes marginal cardiac-arrest coverage with pin/veto overrides.
 track: ai
 status: live
-interactiveDemo: aed
 stack: [Python, PuLP, H3, OpenStreetMap, Streamlit]
 links:
-  demo: https://sgtdp-aed-intelligence-mqhejpdxwgtefbtcwz4gzy.streamlit.app/
+  demo: https://ai-course-planner-uyhzczagdujasxofd8happ.streamlit.app/
   video: https://drive.google.com/drive/folders/16GgX-GL3ixS64YvcARlywA2eMAXyUuKW?usp=sharing
   code: https://github.com/COMPUTATION-NOT-FOUND/SGTDP-aed-intelligence
-cover: /images/aed.svg
-coverAlt: Toa Payoh coverage map showing existing AEDs, 126 m walking reach, and ranked optimal candidate sites.
+cover: /images/aed.png
+coverAlt: Live Singapore AED Siting Optimizer showing Toa Payoh coverage metrics (47.0% to 56.9%), 126 m reach, and interactive placement map.
 headlineMetric: "56.9% vs 47.0% baseline · ≥99.3% of optimal"
 metrics:
   - "56.9% coverage vs 47.0% today"
@@ -43,8 +42,8 @@ reaches?"
   first site is the best single install, the second is best given the first, and so on.
 - **Check.** An integer program (PuLP + CBC) solves the same problem exactly, as an oracle
   to measure how far the greedy queue is from optimal.
-- **People stay in charge.** Planners can pin or veto sites, and the tool shows the
-  *cost of the override* in lost coverage—try it live in the interactive optimizer above.
+- **People stay in charge.** Planners can pin or veto sites in the live app, and the tool shows the
+  *cost of the override* in lost coverage.
 
 ## Result
 

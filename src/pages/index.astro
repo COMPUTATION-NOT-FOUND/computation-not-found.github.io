@@ -14,7 +14,6 @@ const posts = (await getCollection("blog", ({ data }) => showDraft(data.draft)))
 <Base>
   <section class="intro">
     <p class="eyebrow">Portfolio</p>
-    <!-- TODO(you): check this intro reads like you. -->
     <h1>I build tools that make decisions clearer, and I check that they work.</h1>
     <p class="lede">
       I'm Muhammad Usman, a student at IBA Karachi. Below are things I've built: a planner for where
@@ -24,7 +23,7 @@ const posts = (await getCollection("blog", ({ data }) => showDraft(data.draft)))
     <div class="intro-links">
       <a class="button primary" href="/projects/"><Icon name="arrowRight" />All projects</a>
       <a class="button" href={SITE.github}><Icon name="github" />GitHub</a>
-      <a class="button" href="/about/"><Icon name="file" />About and CV</a>
+      <a class="button" href="/about/"><Icon name="file" />About</a>
     </div>
   </section>
 

@@ -31,7 +31,6 @@ confidently and cites nothing, so you cannot check it.
 
 With a local Qwen model it answers all 20 questions in the test set correctly.
 
-<!-- TODO(you): add the hosted-model score once the Space is live. -->
 
 ## What I'd do next
 

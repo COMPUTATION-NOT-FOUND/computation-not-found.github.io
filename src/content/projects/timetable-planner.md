@@ -25,7 +25,6 @@ to miss the one that leaves Fridays free.
 
 ## Result
 
-<!-- TODO(you): e.g. how many timetables a typical 5-course selection produces, and how fast. -->
 
 ## What I'd do next
 

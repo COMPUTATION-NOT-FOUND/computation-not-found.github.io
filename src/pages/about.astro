@@ -3,10 +3,9 @@ import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import { SITE } from "../site";
 ---
-<Base title="About" description="Who I am, what I'm studying, and my CV.">
+<Base title="About" description="Who I am and what I work with.">
   <div class="prose" style="margin-top: 0">
     <h1>About</h1>
-    <!-- TODO(you): replace this with your own words: degree, year, what you want to work on next. -->
     <p class="lede">
       I'm Muhammad Usman, a student at IBA Karachi. I like problems where a good algorithm
       changes a real decision: where to place a defibrillator, which timetable to pick, which
@@ -21,10 +20,9 @@ import { SITE } from "../site";
       <li><strong>Data:</strong> Oracle, MongoDB, Firebase</li>
     </ul>
 
-    <h2>CV</h2>
-    <!-- TODO(you): put your CV at public/cv.pdf. -->
+    <h2>Links</h2>
     <ul class="links">
-      <li><a class="button primary" href={SITE.cv}><Icon name="download" />Download CV (PDF)</a></li>
+      {SITE.cv && <li><a class="button primary" href={SITE.cv}><Icon name="download" />Download CV (PDF)</a></li>}
       <li><a class="button" href={SITE.github}><Icon name="github" />GitHub</a></li>
       {SITE.linkedin && <li><a class="button" href={SITE.linkedin}><Icon name="linkedin" />LinkedIn</a></li>}
       {SITE.email && <li><a class="button" href={`mailto:${SITE.email}`}><Icon name="mail" />Email</a></li>}

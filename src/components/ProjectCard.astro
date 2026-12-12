@@ -3,11 +3,12 @@ import type { CollectionEntry } from "astro:content";
 import StatusBadge from "./StatusBadge.astro";
 interface Props { project: CollectionEntry<"projects"> }
 const { project } = Astro.props;
-const { title, oneLiner, status, stack, metrics } = project.data;
+const { title, oneLiner, status, stack, metrics, stale } = project.data;
 ---
 <article class="card">
   <div class="card-top">
     <StatusBadge status={status} />
+    {stale && <span class="badge badge-stale"><span class="dot" aria-hidden="true"></span>Stale</span>}
   </div>
   <h3><a href={`/projects/${project.id}/`} class="stretched">{title}</a></h3>
   <p>{oneLiner}</p>

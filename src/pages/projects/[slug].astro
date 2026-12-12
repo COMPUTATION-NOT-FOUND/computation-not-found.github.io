@@ -12,7 +12,7 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props as { project: CollectionEntry<"projects"> };
-const { title, oneLiner, status, stack, links, cover, coverAlt, metrics, credit, sleeps } = project.data;
+const { title, oneLiner, status, stack, links, cover, coverAlt, metrics, credit, sleeps, stale, staleNote } = project.data;
 const { Content } = await render(project);
 
 // A write-up link to a draft post would 404 on the live site, so drop it until the post is published.
@@ -24,13 +24,26 @@ const shownLinks = links.writeup && !visiblePosts.has(links.writeup) ? { ...link
 <Base title={title} description={oneLiner}>
   <a class="back" href="/projects/"><Icon name="arrowLeft" />All projects</a>
   <header class="project-head">
-    <StatusBadge status={status} />
+    <div class="badge-row">
+      <StatusBadge status={status} />
+      {stale && <span class="badge badge-stale"><span class="dot" aria-hidden="true"></span>Stale</span>}
+    </div>
     <h1 style="margin-top: 0.75rem">{title}</h1>
     <p class="lede">{oneLiner}</p>
     {credit && <p class="credit">{credit}</p>}
     <ul class="tags">{stack.map((s) => <li>{s}</li>)}</ul>
     <ProjectLinks links={shownLinks} sleeps={sleeps} />
   </header>
+
+  {stale && (
+    <aside class="stale-notice" aria-label="Stale project">
+      <Icon name="history" size={18} />
+      <div>
+        <strong>Stale: released as is.</strong>
+        <p>{staleNote ?? "Older work, published as it was submitted. It needs a rework before it reflects how I would build it today."}</p>
+      </div>
+    </aside>
+  )}
 
   {metrics.length > 0 && <ul class="metric-strip">{metrics.map((m) => <li>{m}</li>)}</ul>}
 

@@ -1,9 +1,10 @@
 ---
 title: Event management system
 oneLiner: A web app for university societies to run events, from proposal and approval to registration and check-in, with a one-click demo for each role.
-status: soon
+status: live
 stack: [Next.js, TypeScript, Firebase]
 links:
+  demo: https://event-management-system-ten-rho.vercel.app
   code: https://github.com/COMPUTATION-NOT-FOUND/event-management-system
 metrics:
   - "3 one-click demo roles"

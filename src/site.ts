@@ -3,10 +3,10 @@ export const SITE = {
   title: "Muhammad Usman",
   description: "Projects and write-ups: optimisation, forecasting, simulators and tools people actually used.",
   github: "https://github.com/COMPUTATION-NOT-FOUND",
-  // TODO(you): add your LinkedIn URL and a contact email, or leave them out.
   linkedin: "",
   email: "",
-  cv: "/cv.pdf",
+  // Path to a CV PDF under public/, or "" to hide the CV button.
+  cv: "",
 };
 
 /** Drafts show up in `npm run dev` with a Draft label and are left out of the built site. */

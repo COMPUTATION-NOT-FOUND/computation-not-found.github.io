@@ -42,7 +42,6 @@ so the system has to keep collecting data and retraining on its own.
 The whole loop runs unattended: data arrives every hour, a model is trained every day, and
 the dashboard always shows the model that passed the gates.
 
-<!-- TODO(you): add the champion's current skill vs persistence for each horizon. -->
 
 ## What I'd do next
 

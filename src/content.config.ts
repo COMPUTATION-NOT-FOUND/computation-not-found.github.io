@@ -17,6 +17,8 @@ const projects = defineCollection({
         video: z.string().url().optional(),
         download: z.string().url().optional(),
         writeup: z.string().optional(),
+        // Path to a PDF report under public/, e.g. /reports/name.pdf.
+        report: z.string().optional(),
       })
       .default({}),
     cover: z.string().optional(),
@@ -26,6 +28,9 @@ const projects = defineCollection({
     credit: z.string().optional(),
     // Free tiers sleep: show "may take ~30 s to wake up" next to the demo link.
     sleeps: z.boolean().default(false),
+    // Older work released as is: shows a Stale badge and a notice on the page.
+    stale: z.boolean().default(false),
+    staleNote: z.string().optional(),
     featured: z.boolean().default(false),
     order: z.number().default(100),
   }),

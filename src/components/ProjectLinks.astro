@@ -1,7 +1,7 @@
 ---
 import Icon from "./Icon.astro";
 interface Props {
-  links: { demo?: string; code?: string; video?: string; download?: string; writeup?: string };
+  links: { demo?: string; code?: string; video?: string; download?: string; writeup?: string; report?: string };
   sleeps?: boolean;
 }
 const { links, sleeps = false } = Astro.props;
@@ -16,5 +16,6 @@ const { links, sleeps = false } = Astro.props;
   {links.video && <li><a class="button" href={links.video}><Icon name="play" />Watch the video</a></li>}
   {links.download && <li><a class="button" href={links.download}><Icon name="download" />Download</a></li>}
   {links.code && <li><a class="button" href={links.code}><Icon name="github" />Code</a></li>}
+  {links.report && <li><a class="button" href={links.report}><Icon name="file" />Read the report (PDF)</a></li>}
   {links.writeup && <li><a class="button" href={links.writeup}><Icon name="file" />Write-up</a></li>}
 </ul>

@@ -12,6 +12,7 @@
   --video: #b45309;
   --download: #1f4fd1;
   --soon: #6b7280;
+  --stale: #b45309;
   --sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
   --radius: 8px;
@@ -33,6 +34,7 @@
   --video: #fbbf24;
   --download: #86a8ff;
   --soon: #9ca3af;
+  --stale: #fbbf24;
   color-scheme: dark;
 }
 
@@ -132,6 +134,12 @@ p { margin: 0 0 1rem; }
 .badge-video { color: var(--video); }
 .badge-download { color: var(--download); }
 .badge-code-only, .badge-soon { color: var(--soon); }
+.badge-stale { color: var(--stale); }
+.card-top { display: flex; gap: 1rem; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 1rem; }
+.stale-notice { display: flex; gap: 0.75rem; align-items: flex-start; max-width: var(--prose); margin: 1.5rem 0 0; padding: 0.85rem 1rem; border: 1px solid color-mix(in srgb, var(--stale) 45%, var(--line)); border-radius: var(--radius); background: color-mix(in srgb, var(--stale) 8%, var(--surface)); }
+.stale-notice .icon { color: var(--stale); flex: none; margin-top: 0.2rem; }
+.stale-notice p { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.95rem; }
 
 /* Buttons and link rows */
 .links { list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem 0.75rem; align-items: center; }

@@ -1,9 +1,10 @@
 ---
 title: Agency CRM on Oracle
 oneLiner: A CRM for a software agency that tracks clients from proposal to payment, built on a normalised Oracle schema with triggers and stored procedures.
-status: soon
+status: live
 stack: [Next.js, Node.js, Oracle, SQL]
 links:
+  demo: https://dev-agency-crm.vercel.app
   code: https://github.com/COMPUTATION-NOT-FOUND/dev-agency-crm
 metrics:
   - "3NF schema"
@@ -29,7 +30,6 @@ that followed, and whether invoices were paid.
 
 ## Result
 
-<!-- TODO(you): one or two numbers, e.g. tables, procedures, rows of demo data. -->
 
 ## What I'd do next
 

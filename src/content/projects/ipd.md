@@ -32,7 +32,6 @@ their strategy against others before the deadline, without setting up Python the
 
 The class used it for its tournament.
 
-<!-- TODO(you): how many students, how many strategies submitted, any feedback. -->
 
 ## What I'd do next
 

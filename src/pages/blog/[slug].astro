@@ -14,22 +14,26 @@ const { title, date, tags, live, repo, draft } = post.data;
 const { Content } = await render(post);
 ---
 <Base title={title}>
-  <a class="back" href="/blog/"><Icon name="arrowLeft" />All writing</a>
-  <header class="project-head">
-    <h1>{title}</h1>
-    <div class="post-meta">
-      <time datetime={date.toISOString()}>{formatDate(date)}</time>
-      {tags.length > 0 && <span>{tags.join(" · ")}</span>}
-      {draft && <span class="draft-flag">Draft (hidden on the live site)</span>}
+  <section class="band band-grid page-hero">
+    <div class="wrap">
+      <a class="back" href="/blog/"><Icon name="arrowLeft" size={15} /> All writing</a>
+      <header class="project-head">
+        <h1>{title}</h1>
+        <div class="post-meta">
+          <time datetime={date.toISOString()}>{formatDate(date)}</time>
+          {tags.length > 0 && <span>{tags.join(" · ")}</span>}
+          {draft && <span class="draft-flag">Draft (hidden on the live site)</span>}
+        </div>
+        {(live || repo) && (
+          <ul class="links">
+            {live && <li><a class="button primary" href={live} target="_blank" rel="noopener noreferrer"><Icon name="external" />Try it</a></li>}
+            {repo && <li><a class="button" href={repo} target="_blank" rel="noopener noreferrer"><Icon name="code" />Code</a></li>}
+          </ul>
+        )}
+      </header>
+      <article class="prose">
+        <Content />
+      </article>
     </div>
-    {(live || repo) && (
-      <ul class="links">
-        {live && <li><a class="button primary" href={live}><Icon name="external" />Try it</a></li>}
-        {repo && <li><a class="button" href={repo}><Icon name="code" />Code</a></li>}
-      </ul>
-    )}
-  </header>
-  <article class="prose">
-    <Content />
-  </article>
+  </section>
 </Base>

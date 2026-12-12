@@ -7,22 +7,27 @@ const posts = (await getCollection("blog", ({ data }) => showDraft(data.draft)))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 <Base title="Writing" description="Write-ups of how the projects were built, with the numbers.">
-  <h1>Writing</h1>
-  <p class="lede">How the projects were built, what went wrong, and the numbers.</p>
-  {posts.length === 0 ? (
-    <p style="margin-top: 2rem">The first posts are on their way.</p>
-  ) : (
-    <ul class="post-list">
-      {posts.map((post) => (
-        <li>
-          <a href={`/blog/${post.id}/`}>{post.data.title}</a>
-          <div class="post-meta">
-            <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-            {post.data.tags.length > 0 && <span>{post.data.tags.join(" · ")}</span>}
-            {post.data.draft && <span class="draft-flag">Draft (hidden on the live site)</span>}
-          </div>
-        </li>
-      ))}
-    </ul>
-  )}
+  <section class="band band-grid page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Engineering Notes</span>
+      <h1>Writing</h1>
+      <p class="lede">How the projects were built, what went wrong, and the numbers.</p>
+      {posts.length === 0 ? (
+        <p style="margin-top: 2rem; color: var(--muted);">The first published write-ups are on their way. Meanwhile, explore the <a href="/projects/">interactive project case studies</a>.</p>
+      ) : (
+        <ul class="post-list">
+          {posts.map((post) => (
+            <li>
+              <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+              <div class="post-meta">
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                {post.data.tags.length > 0 && <span>{post.data.tags.join(" · ")}</span>}
+                {post.data.draft && <span class="draft-flag">Draft (hidden on the live site)</span>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
 </Base>

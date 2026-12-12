@@ -1,21 +1,76 @@
 ---
 import Icon from "./Icon.astro";
 interface Props {
-  links: { demo?: string; code?: string; video?: string; download?: string; writeup?: string; report?: string };
+  links: {
+    demo?: string;
+    code?: string;
+    hub?: string;
+    video?: string;
+    download?: string;
+    writeup?: string;
+    report?: string;
+  };
   sleeps?: boolean;
+  hasSandbox?: boolean;
 }
-const { links, sleeps = false } = Astro.props;
+const { links, sleeps = false, hasSandbox = false } = Astro.props;
 ---
 <ul class="links">
   {links.demo && (
     <li>
-      <a class="button primary" href={links.demo}><Icon name="external" />Open the demo</a>
-      {sleeps && <span class="note">Free hosting: may take ~30 s to wake up</span>}
+      <a class="button primary" href={links.demo} target="_blank" rel="noopener noreferrer">
+        <Icon name="external" />Open live demo
+      </a>
+      {sleeps && <span class="note">Free host: may take ~30 s to wake</span>}
     </li>
   )}
-  {links.video && <li><a class="button" href={links.video}><Icon name="play" />Watch the video</a></li>}
-  {links.download && <li><a class="button" href={links.download}><Icon name="download" />Download</a></li>}
-  {links.code && <li><a class="button" href={links.code}><Icon name="github" />Code</a></li>}
-  {links.report && <li><a class="button" href={links.report}><Icon name="file" />Read the report (PDF)</a></li>}
-  {links.writeup && <li><a class="button" href={links.writeup}><Icon name="file" />Write-up</a></li>}
+  {!links.demo && hasSandbox && (
+    <li>
+      <a class="button primary" href="#interactive-demo">
+        <Icon name="flask" />Jump to interactive demo
+      </a>
+    </li>
+  )}
+  {links.download && (
+    <li>
+      <a class="button" href={links.download} target="_blank" rel="noopener noreferrer">
+        <Icon name="download" />Download release
+      </a>
+    </li>
+  )}
+  {links.hub && (
+    <li>
+      <a class="button" href={links.hub} target="_blank" rel="noopener noreferrer">
+        <Icon name="server" />Self-hostable Hub (Public)
+      </a>
+    </li>
+  )}
+  {links.video && (
+    <li>
+      <a class="button" href={links.video} target="_blank" rel="noopener noreferrer">
+        <Icon name="play" />Watch video
+      </a>
+    </li>
+  )}
+  {links.code && (
+    <li>
+      <a class="button" href={links.code} target="_blank" rel="noopener noreferrer">
+        <Icon name="github" />Source code
+      </a>
+    </li>
+  )}
+  {links.report && (
+    <li>
+      <a class="button" href={links.report} target="_blank" rel="noopener noreferrer">
+        <Icon name="file" />Read report (PDF)
+      </a>
+    </li>
+  )}
+  {links.writeup && (
+    <li>
+      <a class="button" href={links.writeup}>
+        <Icon name="file" />Write-up
+      </a>
+    </li>
+  )}
 </ul>

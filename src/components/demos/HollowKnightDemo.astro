@@ -1,0 +1,117 @@
+---
+// Interactive Hollow Knight Behavioral Cloning Threshold & Live Frame Inspector
+// Backed by the exact live GameAgentMod probability logs (from agent.jpg) and Table I (5,929 frames).
+---
+<section class="demo-box" id="hk-demo" aria-label="Interactive Behavioral Cloning Threshold Inspector">
+  <div class="demo-head">
+    <div>
+      <span class="demo-eyebrow">Interactive Model Inspector · Real Live Mod Logs &amp; Table I (5,929 Frames)</span>
+      <h2>Threshold Trade-Off &amp; Live Action Probability HUD</h2>
+    </div>
+    <div class="demo-pill-row" id="hk-presets">
+      <button type="button" class="demo-pill is-active" data-th="0.17">Live Mod (0.17)</button>
+      <button type="button" class="demo-pill" data-th="0.50">Default Eval (0.50)</button>
+      <button type="button" class="demo-pill" data-th="0.30">Balanced (0.30)</button>
+    </div>
+  </div>
+
+  <div class="demo-controls-row">
+    <label class="hk-slider-label">
+      Inference threshold τ = <strong id="hk-th-val">0.17</strong>
+      <input type="range" id="hk-th" min="0.05" max="0.70" step="0.01" value="0.17" />
+    </label>
+    <div class="demo-inline-inputs">
+      <label>Recorded Live Frame (from GameAgentMod log)
+        <select id="hk-frame">
+          <option value="0">Frame #1 — Boss charge (Px=91.6, Ex=89.6, 308 ms)</option>
+          <option value="1">Frame #2 — Mid-air dodge (Px=93.3, Ex=92.9, 193 ms)</option>
+          <option value="2">Frame #3 — Dash evade (Px=93.3, Ex=92.9, 159 ms)</option>
+          <option value="3">Frame #4 — Counter strike (Px=102.6, Ex=89.0, 341 ms)</option>
+          <option value="4">Frame #5 — Retreat left (Px=94.9, Ex=88.2, 435 ms)</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="demo-split">
+    <div>
+      <h3 class="demo-subhead">Live 5-Key Controller Output at τ = <span id="hk-th-inline">0.17</span></h3>
+      <div class="hk-hud" id="hk-hud"></div>
+      <p class="demo-note-box" id="hk-frame-note"></p>
+    </div>
+    <div>
+      <h3 class="demo-subhead">Offline Dataset Metrics (Table I · 5,929 Frames at τ = 0.50)</h3>
+      <div class="demo-table-wrap">
+        <table class="demo-table">
+          <thead>
+            <tr><th>Action</th><th>Share</th><th>ROC AUC</th><th>Acc (0.5)</th><th>Never Press</th><th>Prec / Rec</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Move Left</strong></td><td>24.8%</td><td>0.86</td><td>0.740</td><td>0.752</td><td>0.49 / 0.86</td></tr>
+            <tr><td><strong>Move Right</strong></td><td>24.7%</td><td>0.87</td><td>0.773</td><td>0.753</td><td>0.53 / 0.81</td></tr>
+            <tr><td><strong>Attack</strong></td><td>30.7%</td><td>0.90</td><td>0.783</td><td>0.693</td><td>0.60 / 0.88</td></tr>
+            <tr class="is-top"><td><strong>Jump</strong></td><td>4.7%</td><td><strong>0.95</strong></td><td>0.760</td><td>0.953</td><td>0.16 / 0.95</td></tr>
+            <tr class="is-top"><td><strong>Dash</strong></td><td>5.5%</td><td><strong>0.96</strong></td><td>0.836</td><td>0.945</td><td>0.24 / 0.94</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="demo-note-box">
+        <strong>Key finding:</strong> High AUC (0.95–0.96 on rare Jump/Dash) proves the CNN ranks the right frames higher,
+        but class-weighted loss pushes offline probabilities up (PMA 0.778 &lt; "never press" 0.819) while live distribution shift drops confidence—requiring τ = 0.17 in-game.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+(() => {
+  const root = document.getElementById("hk-demo");
+  if (!root) return;
+
+  // Exact probability vectors logged live by GameAgentMod in docs/report/figures/agent.jpg
+  const FRAMES = [
+    { probs: { left: 0.06, right: 0.38, attack: 0.13, jump: 0.28, dash: 0.49 }, note: "Boss dives close (Px=91.6, Ex=89.6): at τ=0.17 the agent fires Move Right + Jump + Dash; at τ=0.50 it freezes and takes a hit." },
+    { probs: { left: 0.08, right: 0.18, attack: 0.20, jump: 0.12, dash: 0.10 }, note: "Spacing phase: Move Right (0.18) and Attack (0.20) cross τ=0.17 cleanly, while raising τ above 0.25 silences all keys." },
+    { probs: { left: 0.08, right: 0.13, attack: 0.16, jump: 0.15, dash: 0.23 }, note: "Dash window: only Dash (0.23) crosses 0.17, matching the crisp single-key dash tap logged in the game." },
+    { probs: { left: 0.09, right: 0.07, attack: 0.29, jump: 0.09, dash: 0.04 }, note: "Punish window after Gruz Mother lands: Attack peaks at 0.29 with all evasion keys suppressed." },
+    { probs: { left: 0.20, right: 0.08, attack: 0.06, jump: 0.04, dash: 0.04 }, note: "Repositioning left (0.20) while boss recovers across the arena." },
+  ];
+
+  const KEYS = [
+    { id: "left", label: "← Left", mode: "Hold" },
+    { id: "right", label: "→ Right", mode: "Hold" },
+    { id: "jump", label: "Jump", mode: "Hold" },
+    { id: "dash", label: "Dash", mode: "Tap" },
+    { id: "attack", label: "Attack", mode: "Tap" },
+  ];
+
+  function render() {
+    const th = parseFloat(document.getElementById("hk-th").value);
+    const f = FRAMES[parseInt(document.getElementById("hk-frame").value, 10)];
+    document.getElementById("hk-th-val").textContent = th.toFixed(2);
+    document.getElementById("hk-th-inline").textContent = th.toFixed(2);
+
+    document.getElementById("hk-hud").innerHTML = KEYS.map(k => {
+      const p = f.probs[k.id];
+      const active = p > th;
+      const pct = Math.min(100, Math.round(p * 100));
+      const thPct = Math.min(100, Math.round(th * 100));
+      return `<div class="hk-key ${active ? "is-pressed" : ""}">
+        <div class="hk-key-top"><strong>${k.label}</strong><span>${active ? "PRESSED (" + k.mode + ")" : "idle"}</span></div>
+        <div class="hk-bar"><div class="hk-bar-fill" style="width:${pct}%"></div><i class="hk-bar-th" style="left:${thPct}%"></i></div>
+        <small>p = ${p.toFixed(2)}</small>
+      </div>`;
+    }).join("");
+    document.getElementById("hk-frame-note").textContent = f.note;
+  }
+
+  document.getElementById("hk-th").addEventListener("input", render);
+  document.getElementById("hk-frame").addEventListener("change", render);
+  root.querySelectorAll("#hk-presets .demo-pill").forEach(btn => btn.addEventListener("click", () => {
+    root.querySelectorAll("#hk-presets .demo-pill").forEach(b => b.classList.toggle("is-active", b === btn));
+    document.getElementById("hk-th").value = btn.dataset.th;
+    render();
+  }));
+  render();
+})();
+</script>

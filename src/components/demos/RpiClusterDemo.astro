@@ -1,0 +1,155 @@
+---
+// Interactive Raspberry Pi 5 Cluster Edge-Detection Benchmark & Fault Explorer
+// Backed by the exact hardware measurements from the revised IEEE report.
+---
+<section class="demo-box" id="rpi-demo" aria-label="Interactive Raspberry Pi 5 Cluster Explorer">
+  <div class="demo-head">
+    <div>
+      <span class="demo-eyebrow">Interactive Benchmark Explorer · 6 × Raspberry Pi 5 Hardware Data</span>
+      <h2>Compare Parallel Architectures &amp; Fault Resilience</h2>
+    </div>
+    <div class="demo-tabs" role="tablist" aria-label="Edge detection algorithm">
+      <button type="button" class="demo-tab is-active" role="tab" aria-selected="true" data-algo="fft">FFT / GHPF</button>
+      <button type="button" class="demo-tab" role="tab" aria-selected="false" data-algo="canny">Canny</button>
+      <button type="button" class="demo-tab" role="tab" aria-selected="false" data-algo="log">LoG (5×5)</button>
+      <button type="button" class="demo-tab" role="tab" aria-selected="false" data-algo="sobel">Sobel (3×3)</button>
+    </div>
+  </div>
+
+  <div class="demo-kpi-row" id="rpi-kpis"></div>
+
+  <div class="demo-split">
+    <div>
+      <h3 class="demo-subhead">Measured Time &amp; Scaling by Architecture</h3>
+      <div class="demo-bars" id="rpi-bars"></div>
+      <p class="demo-note-box" id="rpi-insight"></p>
+    </div>
+    <div>
+      <h3 class="demo-subhead">6-Node Gigabit Cluster · Fault Injection</h3>
+      <div class="demo-pill-row" id="rpi-faults">
+        <button type="button" class="demo-pill is-active" data-fault="normal">Normal (6N)</button>
+        <button type="button" class="demo-pill" data-fault="straggler">Straggler (+300 ms)</button>
+        <button type="button" class="demo-pill" data-fault="partial">Partial Loss</button>
+        <button type="button" class="demo-pill" data-fault="crash">Worker Crash</button>
+      </div>
+      <div class="cluster-grid" id="rpi-nodes"></div>
+      <p class="demo-note-box" id="rpi-fault-note"></p>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+(() => {
+  const root = document.getElementById("rpi-demo");
+  if (!root) return;
+
+  const DATA = {
+    fft: {
+      serial: "0.855 s",
+      best: "3.45× (4N MPI SG)",
+      eff: "0.86 at 4N (0.14 at 6N)",
+      ssim: "0.68 SSIM",
+      rows: [
+        { label: "Serial (1 Pi, 1T)", val: 0.855, tag: "0.855 s · 1.00×" },
+        { label: "OpenMP Farm (2T)", val: 0.380, tag: "0.380 s · 1.13× vs T=1" },
+        { label: "OpenMP Fused Pipeline", val: 0.359, tag: "0.359 s · 16% faster" },
+        { label: "MPI Scatter-Gather (2N)", val: 0.599, tag: "0.599 s · 1.43× (E=0.71)" },
+        { label: "MPI Scatter-Gather (4N)", val: 0.248, tag: "0.248 s · 3.45× (E=0.86) ★", best: true },
+        { label: "MPI Scatter-Gather (6N)", val: 0.983, tag: "0.983 s · 0.87× (collapse)", warn: true },
+      ],
+      insight: "FFT (O(N log N)) has enough compute per rank to hit 3.45× speedup and 0.86 efficiency at 4 nodes. At 6 nodes, each rank has only ~85 rows and the all-to-all transpose routed through the master collapses speedup to 0.87×."
+    },
+    canny: {
+      serial: "0.054 s",
+      best: "6.65 img/s (4N Pipeline)",
+      eff: "1.43× at 2N SG",
+      ssim: "0.45 SSIM",
+      rows: [
+        { label: "Serial (1 Pi, 1T)", val: 0.054, tag: "0.054 s · 1.00×" },
+        { label: "OpenMP Farm (1T / 4T)", val: 0.103, tag: "0.048 s (1T) → 0.103 s (4T)" },
+        { label: "OpenMP Fused Pipeline", val: 0.073, tag: "0.073 s · 52% slower" },
+        { label: "MPI Scatter-Gather (2N)", val: 0.038, tag: "0.038 s · 1.43×", best: true },
+        { label: "MPI Scatter-Gather (6N)", val: 0.153, tag: "0.153 s · 0.35× + halo bug", warn: true },
+      ],
+      insight: "Canny's non-maximum suppression compares neighbor gradients. Without a second halo exchange after the gradient stage, 4+ node distributed outputs diverge at partition seams—flagged honestly in the revised report."
+    },
+    log: {
+      serial: "0.020 s",
+      best: "9.83 img/s (2N Pipeline)",
+      eff: "2-row halo exact",
+      ssim: "0.58 SSIM",
+      rows: [
+        { label: "Serial (1 Pi, 1T)", val: 0.020, tag: "0.020 s · 1.00×" },
+        { label: "OpenMP Farm (1T / 2T)", val: 0.063, tag: "0.012 s (1T) → 0.063 s (2T)" },
+        { label: "OpenMP Fused Pipeline", val: 0.025, tag: "0.025 s" },
+        { label: "MPI Scatter-Gather (2N)", val: 0.037, tag: "0.037 s · 0.54×" },
+        { label: "MPI Pipeline (2N batch)", val: 0.102, tag: "9.83 img/s across 10 images ★", best: true },
+      ],
+      insight: "The 5×5 LoG kernel initially showed seam artifacts until a 2-row halo exchange made distributed output bit-identical to serial. For streams of images, the 2-node MPI pipeline hits 9.83 images/s."
+    },
+    sobel: {
+      serial: "0.046 s",
+      best: "4.34 img/s (2N Pipeline)",
+      eff: "20% faster fused",
+      ssim: "0.62 SSIM",
+      rows: [
+        { label: "Serial (1 Pi, 1T)", val: 0.046, tag: "0.046 s · 1.00×" },
+        { label: "OpenMP Fused Pipeline", val: 0.049, tag: "0.049 s · 20% faster than farm T=1", best: true },
+        { label: "OpenMP Farm (1T)", val: 0.061, tag: "0.061 s" },
+        { label: "MPI Pipeline (2N batch)", val: 0.230, tag: "4.34 img/s across 10 images" },
+        { label: "MPI SG (compute-only*)", val: 0.004, tag: "1–4 ms compute* (timing artifact)", warn: true },
+      ],
+      insight: "A 3×3 stencil finishes in milliseconds on one Pi 5, so OpenMP barriers and MPI scatter/gather outweigh compute. The original report's 34× figure measured 1.3 ms compute-only without I/O and is flagged as a timing artifact."
+    }
+  };
+
+  const FAULTS = {
+    normal:    { states: ["ok","ok","ok","ok","ok","ok"], note: "Star topology on Gigabit Ethernet (<100 µs ICMP, ~940 Mbit/s). Master (.250) mounts NFS and launches MPI across 5 Cortex-A76 workers." },
+    straggler: { states: ["ok","ok","warn","ok","ok","ok"], note: "Injected 300 ms slowdown on worker-2: monitor detected the straggler within ±3% accuracy by comparing per-rank completion deltas." },
+    partial:   { states: ["ok","ok","ok","ok","warn","ok"], note: "Simulated dropped result chunk on worker-4: master assembled the valid partial image cleanly instead of hanging indefinitely." },
+    crash:     { states: ["ok","ok","ok","err","ok","ok"], note: "Killed worker-3 mid-run: MPI's blocking collectives (MPI_Scatter/MPI_Gather) have no built-in timeout, causing a 120 s hang — motivates non-blocking MPI_Isend/Irecv." },
+  };
+
+  function renderAlgo(key) {
+    const d = DATA[key];
+    document.getElementById("rpi-kpis").innerHTML = `
+      <div class="demo-kpi"><span>Serial Baseline</span><strong>${d.serial}</strong></div>
+      <div class="demo-kpi is-accent"><span>Best Measured</span><strong>${d.best}</strong></div>
+      <div class="demo-kpi"><span>Scaling / Halo</span><strong>${d.eff}</strong></div>
+      <div class="demo-kpi"><span>BSDS500 Quality</span><strong>${d.ssim}</strong></div>`;
+
+    const maxV = Math.max(...d.rows.map(r => r.val));
+    document.getElementById("rpi-bars").innerHTML = d.rows.map(r => {
+      const pct = Math.max(4, Math.round((r.val / maxV) * 100));
+      const cls = r.best ? "is-best" : r.warn ? "is-warn" : "";
+      return `<div class="os-bar-row ${cls}"><span>${r.label}</span><div class="os-bar-track"><div class="os-bar-fill" style="width:${pct}%"></div></div><strong>${r.tag}</strong></div>`;
+    }).join("");
+    document.getElementById("rpi-insight").textContent = d.insight;
+  }
+
+  function renderFault(key) {
+    const f = FAULTS[key];
+    const names = ["rpi-master (.250)", "worker-1 (.1)", "worker-2 (.2)", "worker-3 (.3)", "worker-4 (.4)", "worker-5 (.5)"];
+    const labels = { ok: "Healthy", warn: key === "straggler" ? "+300 ms lag" : "Partial", err: "Crashed" };
+    document.getElementById("rpi-nodes").innerHTML = names.map((n, i) =>
+      `<div class="cluster-node is-${f.states[i]}"><span class="node-dot"></span><strong>${n}</strong><small>${labels[f.states[i]]}</small></div>`
+    ).join("");
+    document.getElementById("rpi-fault-note").textContent = f.note;
+  }
+
+  root.querySelectorAll(".demo-tab").forEach(btn => btn.addEventListener("click", () => {
+    root.querySelectorAll(".demo-tab").forEach(b => {
+      b.classList.toggle("is-active", b === btn);
+      b.setAttribute("aria-selected", b === btn ? "true" : "false");
+    });
+    renderAlgo(btn.dataset.algo);
+  }));
+  root.querySelectorAll(".demo-pill").forEach(btn => btn.addEventListener("click", () => {
+    root.querySelectorAll(".demo-pill").forEach(b => b.classList.toggle("is-active", b === btn));
+    renderFault(btn.dataset.fault);
+  }));
+
+  renderAlgo("fft");
+  renderFault("normal");
+})();
+</script>

@@ -1,4 +1,5 @@
 ---
+import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/inter";
 import "@fontsource/jetbrains-mono/400.css";
 import "../styles/global.css";
@@ -11,10 +12,12 @@ interface Props {
   description?: string;
 }
 const { title, description = SITE.description } = Astro.props;
-const pageTitle = title ? `${title} | ${SITE.name}` : SITE.title;
+const pageTitle = title ? `${title} · ${SITE.name}` : SITE.title;
 const path = Astro.url.pathname;
 const nav = [
   { href: "/projects/", label: "Projects" },
+  { href: "/projects/#ai", label: "AI Eng", match: false, desktopOnly: true },
+  { href: "/projects/#swe", label: "Software Eng", match: false, desktopOnly: true },
   { href: "/blog/", label: "Writing" },
   { href: "/about/", label: "About" },
 ];
@@ -44,32 +47,69 @@ const canonical = new URL(path, Astro.site);
       })();
     </script>
   </head>
-  <body>
+  <body id="top">
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap header-row">
-        <a href="/" class="wordmark">{SITE.name}</a>
+        <a href="/" class="wordmark">
+          <span class="wordmark-badge">{SITE.shortName}</span>
+          <span class="wordmark-full">{SITE.name}</span>
+        </a>
         <nav aria-label="Main">
           <ul>
             {nav.map((n) => (
-              <li><a href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined}>{n.label}</a></li>
+              <li class={n.desktopOnly ? "nav-desktop-only" : undefined}>
+                <a
+                  href={n.href}
+                  aria-current={n.match !== false && path.startsWith(n.href) ? "page" : undefined}
+                >
+                  {n.label}
+                </a>
+              </li>
             ))}
           </ul>
         </nav>
-        <ThemeToggle />
+        <div class="header-right">
+          <a href={SITE.github} class="header-gh" target="_blank" rel="noopener noreferrer">
+            <Icon name="github" size={15} /><span>GitHub</span>
+          </a>
+          <ThemeToggle />
+        </div>
       </div>
     </header>
-    <main id="main" class="wrap">
+
+    <main id="main">
       <slot />
     </main>
+
     <footer class="site-footer">
-      <div class="wrap footer-row">
-        <span>{SITE.name}</span>
-        <ul>
-          <li><a href={SITE.github}><Icon name="github" />GitHub</a></li>
-          {SITE.linkedin && <li><a href={SITE.linkedin}><Icon name="linkedin" />LinkedIn</a></li>}
-          {SITE.email && <li><a href={`mailto:${SITE.email}`}><Icon name="mail" />Email</a></li>}
-        </ul>
+      <div class="wrap footer-grid">
+        <div class="footer-brand">
+          <span class="wordmark-badge">{SITE.shortName}</span>
+          <p>AI engineering, full-stack software systems, and low-level simulators—built and verified at IBA Karachi.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Tracks</h4>
+          <ul>
+            <li><a href="/projects/#ai">01 · AI &amp; ML Engineering</a></li>
+            <li><a href="/projects/#swe">02 · Software Engineering</a></li>
+            <li><a href="/projects/#systems">03 · Systems &amp; Algorithms</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Links</h4>
+          <ul>
+            <li><a href="/projects/">All 11 Projects</a></li>
+            <li><a href="/about/">About &amp; Stack</a></li>
+            <li><a href={SITE.github} target="_blank" rel="noopener noreferrer"><Icon name="github" size={14} /> GitHub</a></li>
+          </ul>
+        </div>
+        <div class="footer-top">
+          <a href="#top" class="top-btn" aria-label="Back to top"><Icon name="arrowUp" size={16} /></a>
+        </div>
+      </div>
+      <div class="wrap footer-bottom">
+        <span>{SITE.name} · Built with Astro (static HTML, fast previews)</span>
       </div>
     </footer>
   </body>

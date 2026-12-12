@@ -1,40 +1,49 @@
 ---
-title: Clash-free timetable planner
-oneLiner: List the options for each class, lesson or shift, block the hours you can't make, and see every weekly timetable with no clashes, found by a constraint solver.
+title: Clash-Free Timetable Planner
+oneLiner: Constraint-solver web app (OR-Tools CP-SAT) that enumerates every clash-free weekly schedule for university courses, personal routines, or team shifts.
+track: swe
 status: live
 stack: [Python, OR-Tools CP-SAT, Flask, HTMX, Tailwind]
 links:
   demo: https://ai-scheduler-yp02.onrender.com
   code: https://github.com/COMPUTATION-NOT-FOUND/AI-Course-Planner
+cover: /images/timetable-planner.png
+coverAlt: Timetable Planner results showing 500+ clash-free schedules ranked by fewest campus days and instructor preferences.
+headlineMetric: "541 real university sections · up to 500 ranked schedules"
 metrics:
-  - "every clash-free option"
-  - "any weekly schedule, CSV import"
-  - "export to calendar (.ics) or CSV"
+  - "541 real IBA Fall 2026 sections"
+  - "Instant university & personal demos"
+  - "CSV import · .ics calendar export"
 sleeps: true
-order: 9
+featured: true
+order: 5
 ---
 
 ## Problem
 
-Choosing between options by hand (course sections, lesson slots, shifts) means checking dozens
-of combinations for clashes, and it is easy to miss the one that leaves Fridays free.
+Choosing between course sections, lessons, or shift options by hand means checking dozens of
+combinations for hidden overlaps—and missing the one timetable that frees up an entire day
+or fits around a commute.
 
 ## Approach
 
-- **Solver.** Google OR-Tools CP-SAT enumerates every clash-free combination, picking exactly one
-  option per activity, and ranks them by number of days, gaps or preferred options.
-- **Your own plan.** Type in activities and options or import a CSV, block busy hours and lock
-  what you've already decided. The IBA Fall 2026 timetable is built in as a university example.
-- **Interface.** Flask with HTMX and Tailwind: a light page with no front-end build. Results
-  export to a calendar file or CSV.
+- **CP-SAT enumeration.** Google OR-Tools CP-SAT models each course or activity as a variable
+  over its valid sections/options, eliminates blocked times, enforces no pairwise overlaps,
+  and enumerates up to 500 valid schedules—falling back to maximal partial schedules if no
+  complete assignment fits.
+- **Ready-to-run demos.** Ships with the **University Course Picker** (541 real IBA Fall 2026
+  sections across 29 programs, plus a one-click BSCS-7 solved demo), alongside custom personal
+  and volunteer shift templates and CSV import.
+- **Zero-build HTMX UI.** Flask + HTMX + Tailwind renders an interactive weekly block grid,
+  live day/gap/instructor preference filters, and one-click `.ics` / CSV export.
 
 ## Result
 
-The planner lists every valid timetable, not just one, so the trade-offs are visible: fewer days
-on campus against fewer gaps, for example. Automated checks cover the solver, ranking and both
-the general and university modes.
+Instead of returning a single opaque schedule, the planner surfaces the full Pareto front of
+valid timetables (e.g., 3 campus days vs zero gaps vs preferred instructors), backed by full
+automated solver and route verification suites.
 
 ## What I'd do next
 
-Let people weight their preferences, such as fewer early mornings against free days, and save
-plans to share with others.
+Add weighted soft-preference sliders (e.g., penalize 8:30 am starts vs long gaps) and
+shareable read-only schedule links.

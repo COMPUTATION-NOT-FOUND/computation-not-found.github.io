@@ -1,41 +1,45 @@
 ---
-title: Agency CRM on Oracle
-oneLiner: A CRM for a software agency that tracks clients from proposal to payment, built on a normalised Oracle schema with triggers and stored procedures.
+title: Dev Agency CRM on Oracle
+oneLiner: Full proposal-to-payment software agency CRM built on a 3NF Oracle schema with PL/SQL triggers, stored procedures, and role dashboards.
+track: swe
 status: live
-stack: [Next.js, Node.js, Oracle, SQL]
+stack: [Next.js, Node.js, Oracle SQL, PL/SQL]
 links:
   demo: https://dev-agency-crm.vercel.app
   code: https://github.com/COMPUTATION-NOT-FOUND/dev-agency-crm
+cover: /images/dev-agency-crm.png
+coverAlt: Dev Agency CRM admin dashboard for Lumen Labs showing pipeline KPIs, overdue invoices, and action queue.
+headlineMetric: "3NF Oracle schema · PL/SQL triggers · 4 demo roles"
 metrics:
-  - "3NF schema"
-  - "triggers + stored procedures"
-  - "read-only demo"
-credit: Originally built by LeonaKV18, Hadiya and Anis29017. This fork adds the Oracle setup, demo data, role dashboards, the proposal-to-payment workflow and the demo mode.
+  - "3NF normalized Oracle schema"
+  - "PL/SQL triggers + stored procs"
+  - "4 one-click demo roles"
+credit: Originally built by LeonaKV18, Hadiya and Anis29017. This fork adds Docker Oracle setup, seeded demo data, role dashboards, the proposal-to-payment workflow, and static demo mode.
+featured: false
 order: 8
 ---
 
 ## Problem
 
-A small agency needs one place to see each client, the proposals sent to them, the projects
-that followed, and whether invoices were paid.
+A growing software agency needs one consistent source of truth tying clients, proposals,
+assigned project managers and developers, task completion, and client invoicing together.
 
 ## Approach
 
-- **Schema.** A third-normal-form Oracle schema, with triggers and stored procedures keeping
-  the data consistent.
-- **Workflow.** A proposal becomes a project, the project produces invoices, and payments
-  close them.
-- **Dashboards.** Each role sees the numbers that matter to it.
-- **Demo.** A read-only deployment lets visitors browse realistic data safely.
+- **Database-enforced integrity.** A third-normal-form Oracle schema uses PL/SQL triggers and
+  stored procedures (`complete_project`, `project_events`) to prevent closing a project with
+  open tasks or double-invoicing a client.
+- **Action-oriented dashboards.** Every role (Admin, Project Manager, Developer, Client) lands
+  on a tailored "Today" view showing pending approvals, overdue invoices, and live timelines.
+- **Recorded fixture demo.** The public deployment replays a seeded company (Lumen Labs: 1
+  admin, 4 PMs, 15 devs, 12 clients, 22 proposals) so visitors can explore every role with no
+  Oracle instance required.
 
 ## Result
 
-The whole chain, from proposal to project manager to developer to completed project to
-invoice to payment, runs end to end on Oracle. A stored procedure refuses to complete a project
-while any task is open, and never invoices it twice. The seeded company has 1 admin, 4 project managers, 15 developers, 12 clients
-and 22 proposals at every stage, and the public demo serves a recording of that data, so
-visitors can sign in as any role without a database behind it.
+Runs end to end on Docker Oracle from proposal approval through project delivery to paid
+invoice, and serves a fast interactive multi-role demo on Vercel.
 
 ## What I'd do next
 
-Add reporting on how long each stage of the workflow takes.
+Add stage-by-stage cycle-time analytics to highlight where proposals or invoices stall.

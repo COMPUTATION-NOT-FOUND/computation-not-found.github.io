@@ -2,16 +2,88 @@
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
+import { TRACKS, TRACK_ORDER } from "../../site";
 
 const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const grouped = Object.fromEntries(
+  TRACK_ORDER.map((id) => [id, projects.filter((p) => p.data.track === id)]),
+);
 ---
-<Base title="Projects" description="Everything I've built, with a demo, video or download for each.">
-  <h1>Projects</h1>
-  <p class="lede">
-    Each one says up front whether you can open a live demo, watch a video or download it. Free
-    hosting sleeps, so live demos can take a few seconds to wake up.
-  </p>
-  <div class="grid" style="margin-top: 2rem">
-    {projects.map((p) => <ProjectCard project={p} />)}
-  </div>
+<Base title="Projects" description="All 11 projects chunked across AI & ML Engineering, Software Engineering, and Systems & Algorithms—each with a live app or interactive sandbox.">
+  <section class="band band-grid page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Project Archive · Organized by Discipline</span>
+      <h1>All Projects</h1>
+      <p class="lede">
+        Chunked by engineering track so you can scan directly to what matters. Every project includes
+        either a hosted live app or an embedded interactive browser sandbox—no repo cloning required.
+      </p>
+
+      <div class="filter-bar" role="tablist" aria-label="Filter project tracks" id="archive-filter-bar">
+        <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-track="all">
+          All Tracks <span>{projects.length}</span>
+        </button>
+        {TRACK_ORDER.map((id) => (
+          <button type="button" class={`filter-tab tab-${id}`} role="tab" aria-selected="false" data-track={id}>
+            {TRACKS[id].num} · {TRACKS[id].label} <span>{grouped[id].length}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {TRACK_ORDER.map((id, idx) => {
+    const info = TRACKS[id];
+    const items = grouped[id];
+    return (
+      <section
+        id={id}
+        data-track-section={id}
+        class={`band ${idx % 2 === 0 ? "band-tinted" : "band-grid"} track-section`}
+      >
+        <div class="wrap">
+          <div class="track-header">
+            <span class={`sec-num sec-num-${id}`}>{info.num}</span>
+            <div>
+              <h2>{info.label}</h2>
+              <p class="macro-sub">{info.description}</p>
+            </div>
+            <span class="track-counter">{items.length} projects</span>
+          </div>
+
+          <div class="project-grid project-grid-2">
+            {items.map((p) => <ProjectCard project={p} />)}
+          </div>
+        </div>
+      </section>
+    );
+  })}
 </Base>
+
+<script is:inline>
+(() => {
+  const tabs = document.querySelectorAll("#archive-filter-bar .filter-tab");
+  const sections = document.querySelectorAll("[data-track-section]");
+  if (!tabs.length || !sections.length) return;
+
+  function apply(track) {
+    tabs.forEach((t) => {
+      const on = t.dataset.track === track;
+      t.classList.toggle("is-active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    sections.forEach((s) => {
+      s.hidden = track !== "all" && s.dataset.trackSection !== track;
+    });
+  }
+
+  tabs.forEach((t) => t.addEventListener("click", () => apply(t.dataset.track)));
+
+  // Respect URL hash (#ai, #swe, #systems) on arrival without hiding other tracks permanently
+  const hash = location.hash.replace("#", "");
+  if (["ai", "swe", "systems"].includes(hash)) {
+    const target = document.getElementById(hash);
+    if (target) target.scrollIntoView({ behavior: "instant" });
+  }
+})();
+</script>

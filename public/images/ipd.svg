@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" fill="none">
+  <rect width="800" height="480" fill="#111827"/>
+  <!-- Payoff matrix card -->
+  <rect x="44" y="46" width="330" height="236" rx="14" fill="#1F2937" stroke="#374151" stroke-width="1.5"/>
+  <text x="68" y="80" fill="#9CA3AF" font-family="monospace" font-size="13" font-weight="600">ITERATED PRISONER'S DILEMMA</text>
+  <rect x="68" y="102" width="132" height="72" rx="8" fill="#065F46" stroke="#10B981" stroke-width="1.5"/>
+  <text x="134" y="134" text-anchor="middle" fill="#ECFDF5" font-family="monospace" font-size="18" font-weight="700">(3, 3)</text>
+  <text x="134" y="156" text-anchor="middle" fill="#A7F3D0" font-family="monospace" font-size="11">C · C</text>
+  <rect x="216" y="102" width="132" height="72" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+  <text x="282" y="134" text-anchor="middle" fill="#F8FAFC" font-family="monospace" font-size="18" font-weight="700">(0, 5)</text>
+  <text x="282" y="156" text-anchor="middle" fill="#94A3B8" font-family="monospace" font-size="11">C · D</text>
+  <rect x="68" y="188" width="132" height="72" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+  <text x="134" y="220" text-anchor="middle" fill="#F8FAFC" font-family="monospace" font-size="18" font-weight="700">(5, 0)</text>
+  <text x="134" y="242" text-anchor="middle" fill="#94A3B8" font-family="monospace" font-size="11">D · C</text>
+  <rect x="216" y="188" width="132" height="72" rx="8" fill="#7F1D1D" stroke="#F87171" stroke-width="1.5"/>
+  <text x="282" y="220" text-anchor="middle" fill="#FEF2F2" font-family="monospace" font-size="18" font-weight="700">(1, 1)</text>
+  <text x="282" y="242" text-anchor="middle" fill="#FCA5A5" font-family="monospace" font-size="11">D · D</text>
+  <!-- 3 Modes stack -->
+  <rect x="406" y="46" width="350" height="70" rx="12" fill="#1F2937" stroke="#10B981" stroke-width="1.5"/>
+  <text x="428" y="76" fill="#34D399" font-family="monospace" font-size="12" font-weight="700">MODE 01 · 1V1 ROUND-ROBIN</text>
+  <text x="428" y="98" fill="#E5E7EB" font-family="sans-serif" font-size="14">Sandboxed Python strategies + match replay</text>
+  <rect x="406" y="130" width="350" height="70" rx="12" fill="#1F2937" stroke="#60A5FA" stroke-width="1.5"/>
+  <text x="428" y="160" fill="#60A5FA" font-family="monospace" font-size="12" font-weight="700">MODE 02 · N-PLAYER PUBLIC GOODS</text>
+  <text x="428" y="182" fill="#E5E7EB" font-family="sans-serif" font-size="14">Group elimination &amp; k-cooperator tensors</text>
+  <rect x="406" y="214" width="350" height="70" rx="12" fill="#1F2937" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="428" y="244" fill="#FBBF24" font-family="monospace" font-size="12" font-weight="700">MODE 03 · OS CPU SCHEDULER SIM</text>
+  <text x="428" y="266" fill="#E5E7EB" font-family="sans-serif" font-size="14">C yields CPU · D hogs 5× quantum (RR / CFS)</text>
+  <!-- Bottom architecture bar -->
+  <rect x="44" y="314" width="712" height="118" rx="14" fill="#1E293B" stroke="#334155" stroke-width="1.5"/>
+  <text x="72" y="352" fill="#F8FAFC" font-family="monospace" font-size="15" font-weight="700">ipd-app (Win/Mac/Linux)  ⇄  ipd-hub-public (Self-Hostable Flask + Firebase)</text>
+  <text x="72" y="382" fill="#94A3B8" font-family="sans-serif" font-size="14">Used live by a university class · 581 automated tests · Public self-hosting template</text>
+  <g font-family="monospace" font-size="12" font-weight="700">
+    <rect x="72" y="396" width="26" height="22" rx="4" fill="#10B981"/><text x="85" y="411" text-anchor="middle" fill="#064E3B">C</text>
+    <rect x="104" y="396" width="26" height="22" rx="4" fill="#10B981"/><text x="117" y="411" text-anchor="middle" fill="#064E3B">C</text>
+    <rect x="136" y="396" width="26" height="22" rx="4" fill="#F43F5E"/><text x="149" y="411" text-anchor="middle" fill="#FFF">D</text>
+    <rect x="168" y="396" width="26" height="22" rx="4" fill="#F43F5E"/><text x="181" y="411" text-anchor="middle" fill="#FFF">D</text>
+    <rect x="200" y="396" width="26" height="22" rx="4" fill="#10B981"/><text x="213" y="411" text-anchor="middle" fill="#064E3B">C</text>
+    <rect x="232" y="396" width="26" height="22" rx="4" fill="#10B981"/><text x="245" y="411" text-anchor="middle" fill="#064E3B">C</text>
+  </g>
+</svg>

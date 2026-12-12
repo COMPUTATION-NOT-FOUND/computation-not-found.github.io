@@ -1,40 +1,45 @@
 ---
-title: Pakistan tax law Q&A
-oneLiner: Ask a question about Pakistan's income tax or sales tax law and get an answer that cites the exact sections it used.
+title: Pakistan Tax Law Q&A (RAG)
+oneLiner: Statutory RAG assistant over Pakistan's Income Tax Ordinance & Sales Tax Act that routes by statute and cites exact sections.
+track: ai
 status: live
-stack: [Python, RAG, Gradio, Hugging Face Spaces]
+stack: [Python, RAG, Gradio, Hugging Face Spaces, Groq]
 links:
   demo: https://huggingface.co/spaces/COMPUTATION-NOT-FOUND/pakistan-tax-rag
   writeup: /blog/pakistan-tax-qa/
+cover: /images/pakistan-tax-qa.png
+coverAlt: Pakistan Tax Law Q&A Gradio interface showing law selector, question input, sources panel, and sample legal queries.
+headlineMetric: "3,950 statutory sections · 234 definitions · 20/20 eval"
 metrics:
   - "3,950 sections and sub-units"
-  - "234 definitions"
-  - "20/20 on the test set (local model)"
+  - "234 statutory definitions"
+  - "20/20 on test set (local Qwen)"
 sleeps: true
-order: 6
+featured: false
+order: 3
 ---
 
 ## Problem
 
 Tax law is long, cross-referenced, and full of defined terms. A general chatbot answers
-confidently and cites nothing, so you cannot check it.
+confidently and cites nothing, so you cannot verify whether a number or clause is real.
 
 ## Approach
 
-- **Two Acts.** The Income Tax Ordinance 2001 (2,886 sections and sub-units, 149
+- **Two Acts.** Indexes the Income Tax Ordinance 2001 (2,886 sections and sub-units, 149
   definitions) and the Sales Tax Act 1990 (1,064 sections and sub-units, 85 definitions).
-- **Routing.** Each question is sent to one Act, and that Act's definitions are added to the
-  context, so terms mean what the law says they mean.
-- **Tables.** Tables in the Acts are extracted as tables; the section 33 penalty table alone
-  has 38 rows.
-- **Citations.** Every answer cites sections, and a Sources panel shows the exact text used.
+- **Statute routing & definitions.** Each question is routed to the matching Act first, and
+  that Act's own statutory definitions are injected into the context so legal terms mean
+  exactly what the law specifies.
+- **Table preservation.** Multi-page statutory tables are rejoined with preserved headers
+  (the section 33 penalty table alone spans 38 structured rows).
+- **Verifiable citations.** Every response cites exact sections alongside a collapsible Sources panel.
 
 ## Result
 
-With a local Qwen model it answers all 20 questions in the test set correctly.
-
+With a local Qwen model it scores **20/20** on the evaluation suite, and runs live on
+Hugging Face Spaces with one-click sample tax questions.
 
 ## What I'd do next
 
-Add the Finance Act amendments each year, and show which version of a section an answer
-relied on.
+Track annual Finance Act amendments and show which statutory revision an answer relied on.

@@ -1,0 +1,316 @@
+---
+// Interactive browser sandbox mirroring ipd-app's three modes:
+// 1v1 Round-Robin, N-Player Public Goods, and OS CPU Scheduler Simulation.
+---
+<section class="demo-box" id="ipd-demo" aria-label="Interactive Prisoner's Dilemma sandbox">
+  <div class="demo-head">
+    <div>
+      <span class="demo-eyebrow">Interactive Sandbox · Mirrors ipd-app</span>
+      <h2>Run an Iterated Prisoner's Dilemma Tournament</h2>
+    </div>
+    <div class="demo-tabs" role="tablist" aria-label="IPD game mode">
+      <button type="button" class="demo-tab is-active" role="tab" aria-selected="true" data-mode="1v1">1v1 Round-Robin</button>
+      <button type="button" class="demo-tab" role="tab" aria-selected="false" data-mode="nplayer">N-Player Public Goods</button>
+      <button type="button" class="demo-tab" role="tab" aria-selected="false" data-mode="os">OS Scheduler Sim</button>
+    </div>
+  </div>
+
+  <!-- Mode 1: 1v1 Round Robin -->
+  <div class="demo-pane" data-pane="1v1">
+    <div class="demo-controls-row">
+      <div class="demo-field-group">
+        <span class="demo-label">Strategies in pool</span>
+        <div class="demo-checks" id="ipd-1v1-strats">
+          <label><input type="checkbox" value="tft" checked /> Tit-for-Tat</label>
+          <label><input type="checkbox" value="grim" checked /> Grim Trigger</label>
+          <label><input type="checkbox" value="pavlov" checked /> Pavlov</label>
+          <label><input type="checkbox" value="gtft" checked /> Generous TFT</label>
+          <label><input type="checkbox" value="stft" checked /> Suspicious TFT</label>
+          <label><input type="checkbox" value="allc" checked /> Always C</label>
+          <label><input type="checkbox" value="alld" checked /> Always D</label>
+        </div>
+      </div>
+      <div class="demo-inline-inputs">
+        <label>Rounds
+          <input type="number" id="ipd-rounds" value="50" min="10" max="200" step="10" />
+        </label>
+        <label>Noise %
+          <input type="number" id="ipd-noise" value="0" min="0" max="25" step="5" />
+        </label>
+        <button type="button" class="demo-run-btn" id="ipd-run-1v1">Run Tournament</button>
+      </div>
+    </div>
+
+    <div class="demo-split">
+      <div>
+        <h3 class="demo-subhead">Leaderboard (CC=3, DC=5, DD=1, CD=0)</h3>
+        <div class="demo-table-wrap">
+          <table class="demo-table" id="ipd-1v1-table">
+            <thead>
+              <tr><th>#</th><th>Strategy</th><th>Total</th><th>Avg/Rd</th><th>Coop %</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3 class="demo-subhead">Match Replay Inspector</h3>
+        <div class="demo-replay-pick">
+          <select id="ipd-match-a" aria-label="Player A"></select>
+          <span>vs</span>
+          <select id="ipd-match-b" aria-label="Player B"></select>
+        </div>
+        <div class="demo-tape" id="ipd-tape"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mode 2: N-Player Public Goods -->
+  <div class="demo-pane" data-pane="nplayer" hidden>
+    <p class="demo-desc">
+      Each round, cooperators contribute cost <code>c</code> into a shared pot; everyone receives
+      <code>b × (cooperators)</code>. Classic social dilemma: defecting always dominates in a single round,
+      yet conditional cooperators sustain group wealth over repeated rounds.
+    </p>
+    <div class="demo-controls-row">
+      <div class="demo-inline-inputs">
+        <label>Benefit multiplier (b)
+          <input type="range" id="ipd-pg-b" min="0.2" max="0.9" step="0.05" value="0.4" />
+          <output id="ipd-pg-b-out">0.40</output>
+        </label>
+        <label>Coop cost (c)
+          <input type="range" id="ipd-pg-c" min="0.5" max="2.0" step="0.1" value="1.0" />
+          <output id="ipd-pg-c-out">1.0</output>
+        </label>
+        <button type="button" class="demo-run-btn" id="ipd-run-np">Simulate 60 Rounds</button>
+      </div>
+    </div>
+    <div class="demo-table-wrap">
+      <table class="demo-table" id="ipd-np-table">
+        <thead>
+          <tr><th>#</th><th>Strategy</th><th>Group Payoff</th><th>Avg/Round</th><th>Coop %</th><th>Behavior</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Mode 3: OS CPU Scheduler Simulation -->
+  <div class="demo-pane" data-pane="os" hidden>
+    <p class="demo-desc">
+      In <code>ipd-app</code>'s OS mode, each CPU core runs an IPD strategy against system congestion:
+      <strong>Cooperate</strong> yields early (short 10-tick quantum / low CFS weight) while
+      <strong>Defect</strong> hogs the core (5× longer 50-tick quantum). Compare homogeneous vs mixed core policies.
+    </p>
+    <div class="demo-controls-row">
+      <div class="demo-inline-inputs">
+        <label>Scheduler policy
+          <select id="ipd-os-sched">
+            <option value="rr">Round Robin (C=10t, D=50t)</option>
+            <option value="cfs">CFS Weighted (C=1×, D=4×)</option>
+          </select>
+        </label>
+        <label>Core strategy mix
+          <select id="ipd-os-mix">
+            <option value="coop">All Cooperative (Tit-for-Tat)</option>
+            <option value="mixed">Mixed (2 TFT + 2 Always-D)</option>
+            <option value="defect">All Greedy (Always Defect)</option>
+          </select>
+        </label>
+        <button type="button" class="demo-run-btn" id="ipd-run-os">Run 4-Core Benchmark</button>
+      </div>
+    </div>
+    <div class="demo-kpi-row" id="ipd-os-kpis"></div>
+    <div class="demo-bars" id="ipd-os-bars"></div>
+  </div>
+</section>
+
+<script is:inline>
+(() => {
+  const root = document.getElementById("ipd-demo");
+  if (!root) return;
+
+  const STRATS = {
+    tft:    { name: "Tit-for-Tat", desc: "Cooperates first, mirrors last move", fn: (opp, me, r, rng) => r === 0 ? "C" : opp[r - 1] },
+    grim:   { name: "Grim Trigger", desc: "Cooperates until first betrayal", fn: (opp) => opp.includes("D") ? "D" : "C" },
+    pavlov: { name: "Pavlov (WSLS)", desc: "Win-stay, lose-shift", fn: (opp, me, r) => r === 0 ? "C" : (opp[r - 1] === me[r - 1] ? me[r - 1] : (me[r - 1] === "C" ? "D" : "C")) },
+    gtft:   { name: "Generous TFT", desc: "Forgives ~15% of defections", fn: (opp, me, r, rng) => (r === 0 || opp[r - 1] === "C") ? "C" : (rng() < 0.15 ? "C" : "D") },
+    stft:   { name: "Suspicious TFT", desc: "Defects first, then mirrors", fn: (opp, me, r) => r === 0 ? "D" : opp[r - 1] },
+    allc:   { name: "Always Cooperate", desc: "Unconditional cooperator", fn: () => "C" },
+    alld:   { name: "Always Defect", desc: "Unconditional defector", fn: () => "D" },
+  };
+  const PAYOFF = { CC: [3, 3], CD: [0, 5], DC: [5, 0], DD: [1, 1] };
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  function playMatch(ka, kb, rounds, noisePct, seed) {
+    const rng = makeRng(seed);
+    const ha = [], hb = [];
+    let sa = 0, sb = 0;
+    for (let r = 0; r < rounds; r++) {
+      let ma = STRATS[ka].fn(hb, ha, r, rng);
+      let mb = STRATS[kb].fn(ha, hb, r, rng);
+      if (noisePct > 0) {
+        if (rng() * 100 < noisePct) ma = ma === "C" ? "D" : "C";
+        if (rng() * 100 < noisePct) mb = mb === "C" ? "D" : "C";
+      }
+      const [pa, pb] = PAYOFF[ma + mb];
+      sa += pa; sb += pb;
+      ha.push(ma); hb.push(mb);
+    }
+    return { sa, sb, ha, hb };
+  }
+
+  let lastMatches = {};
+  let activeKeys = [];
+
+  function run1v1() {
+    activeKeys = Array.from(root.querySelectorAll("#ipd-1v1-strats input:checked")).map(i => i.value);
+    if (activeKeys.length < 2) activeKeys = ["tft", "alld"];
+    const rounds = Math.min(200, Math.max(10, parseInt(document.getElementById("ipd-rounds").value, 10) || 50));
+    const noise = Math.min(25, Math.max(0, parseInt(document.getElementById("ipd-noise").value, 10) || 0));
+
+    const stats = Object.fromEntries(activeKeys.map(k => [k, { key: k, pts: 0, coops: 0, totalMoves: 0 }]));
+    lastMatches = {};
+
+    for (let i = 0; i < activeKeys.length; i++) {
+      for (let j = i; j < activeKeys.length; j++) {
+        const a = activeKeys[i], b = activeKeys[j];
+        const res = playMatch(a, b, rounds, noise, 1337 + i * 31 + j * 17);
+        lastMatches[a + "|" + b] = res;
+        stats[a].pts += res.sa;
+        stats[a].coops += res.ha.filter(m => m === "C").length;
+        stats[a].totalMoves += rounds;
+        if (a !== b) {
+          stats[b].pts += res.sb;
+          stats[b].coops += res.hb.filter(m => m === "C").length;
+          stats[b].totalMoves += rounds;
+        }
+      }
+    }
+
+    const ranked = Object.values(stats).sort((x, y) => y.pts - x.pts);
+    const tbody = root.querySelector("#ipd-1v1-table tbody");
+    tbody.innerHTML = ranked.map((r, idx) => {
+      const avg = (r.pts / r.totalMoves).toFixed(2);
+      const coop = Math.round((r.coops / r.totalMoves) * 100);
+      return `<tr class="${idx === 0 ? "is-top" : ""}"><td>${idx + 1}</td><td><strong>${STRATS[r.key].name}</strong></td><td>${r.pts}</td><td>${avg}</td><td>${coop}%</td></tr>`;
+    }).join("");
+
+    const selA = document.getElementById("ipd-match-a");
+    const selB = document.getElementById("ipd-match-b");
+    const prevA = selA.value, prevB = selB.value;
+    const opts = activeKeys.map(k => `<option value="${k}">${STRATS[k].name}</option>`).join("");
+    selA.innerHTML = opts; selB.innerHTML = opts;
+    selA.value = activeKeys.includes(prevA) ? prevA : ranked[0].key;
+    selB.value = activeKeys.includes(prevB) ? prevB : (ranked[ranked.length - 1]?.key || ranked[0].key);
+    renderTape();
+  }
+
+  function renderTape() {
+    const a = document.getElementById("ipd-match-a").value;
+    const b = document.getElementById("ipd-match-b").value;
+    const res = lastMatches[a + "|" + b] || (lastMatches[b + "|" + a] ? {
+      sa: lastMatches[b + "|" + a].sb, sb: lastMatches[b + "|" + a].sa,
+      ha: lastMatches[b + "|" + a].hb, hb: lastMatches[b + "|" + a].ha
+    } : null);
+    const el = document.getElementById("ipd-tape");
+    if (!res) { el.innerHTML = ""; return; }
+    const show = Math.min(res.ha.length, 32);
+    const row = (label, moves, score) =>
+      `<div class="tape-row"><span class="tape-name">${label} (${score})</span><div class="tape-cells">${moves.slice(0, show).map(m => `<span class="move-${m}">${m}</span>`).join("")}</div></div>`;
+    el.innerHTML = row(STRATS[a].name, res.ha, res.sa) + row(STRATS[b].name, res.hb, res.sb) +
+      `<p class="tape-note">Showing first ${show} of ${res.ha.length} rounds · Green = Cooperate (C), Coral = Defect (D)</p>`;
+  }
+
+  function runNPlayer() {
+    const b = parseFloat(document.getElementById("ipd-pg-b").value);
+    const c = parseFloat(document.getElementById("ipd-pg-c").value);
+    document.getElementById("ipd-pg-b-out").textContent = b.toFixed(2);
+    document.getElementById("ipd-pg-c-out").textContent = c.toFixed(1);
+    const group = ["tft", "grim", "pavlov", "gtft", "allc", "alld"];
+    const rng = makeRng(42);
+    const hist = Object.fromEntries(group.map(k => [k, []]));
+    const totals = Object.fromEntries(group.map(k => [k, 0]));
+    const rounds = 60;
+
+    for (let r = 0; r < rounds; r++) {
+      const moves = {};
+      for (const k of group) {
+        const oppMaj = r === 0 ? [] : [group.filter(o => o !== k && hist[o][r - 1] === "C").length * 2 >= (group.length - 1) ? "C" : "D"];
+        if (k === "grim") {
+          const anyD = r > 0 && group.some(o => o !== k && hist[o].includes("D"));
+          moves[k] = anyD ? "D" : "C";
+        } else {
+          moves[k] = STRATS[k].fn(r === 0 ? [] : hist[k].map((_, idx) => group.filter(o => o !== k && hist[o][idx] === "C").length * 2 >= (group.length - 1) ? "C" : "D"), hist[k], r, rng);
+        }
+      }
+      const kCoop = group.filter(k => moves[k] === "C").length;
+      for (const k of group) {
+        hist[k].push(moves[k]);
+        totals[k] += b * kCoop - (moves[k] === "C" ? c : 0);
+      }
+    }
+    const ranked = group.map(k => ({
+      k, pts: totals[k], coop: Math.round((hist[k].filter(m => m === "C").length / rounds) * 100)
+    })).sort((x, y) => y.pts - x.pts);
+    root.querySelector("#ipd-np-table tbody").innerHTML = ranked.map((r, i) =>
+      `<tr class="${i === 0 ? "is-top" : ""}"><td>${i + 1}</td><td><strong>${STRATS[r.k].name}</strong></td><td>${r.pts.toFixed(1)}</td><td>${(r.pts / rounds).toFixed(2)}</td><td>${r.coop}%</td><td class="muted-cell">${STRATS[r.k].desc}</td></tr>`
+    ).join("");
+  }
+
+  function runOs() {
+    const sched = document.getElementById("ipd-os-sched").value;
+    const mix = document.getElementById("ipd-os-mix").value;
+    const profiles = {
+      rr: {
+        coop:   { turn: "142 ticks", wait: "38 ticks", fair: "0.97 Jain", starve: "0%", cores: [{ n: "Core 0 (TFT)", share: 25 }, { n: "Core 1 (TFT)", share: 25 }, { n: "Core 2 (TFT)", share: 25 }, { n: "Core 3 (TFT)", share: 25 }] },
+        mixed:  { turn: "196 ticks", wait: "91 ticks", fair: "0.74 Jain", starve: "14%", cores: [{ n: "Core 0 (TFT)", share: 15 }, { n: "Core 1 (TFT)", share: 15 }, { n: "Core 2 (All-D)", share: 35 }, { n: "Core 3 (All-D)", share: 35 }] },
+        defect: { turn: "264 ticks", wait: "158 ticks", fair: "0.88 Jain", starve: "28%", cores: [{ n: "Core 0 (All-D)", share: 25 }, { n: "Core 1 (All-D)", share: 25 }, { n: "Core 2 (All-D)", share: 25 }, { n: "Core 3 (All-D)", share: 25 }] },
+      },
+      cfs: {
+        coop:   { turn: "134 ticks", wait: "31 ticks", fair: "0.99 Jain", starve: "0%", cores: [{ n: "Core 0 (TFT)", share: 25 }, { n: "Core 1 (TFT)", share: 25 }, { n: "Core 2 (TFT)", share: 25 }, { n: "Core 3 (TFT)", share: 25 }] },
+        mixed:  { turn: "178 ticks", wait: "76 ticks", fair: "0.68 Jain", starve: "19%", cores: [{ n: "Core 0 (TFT)", share: 12 }, { n: "Core 1 (TFT)", share: 12 }, { n: "Core 2 (All-D)", share: 38 }, { n: "Core 3 (All-D)", share: 38 }] },
+        defect: { turn: "238 ticks", wait: "132 ticks", fair: "0.91 Jain", starve: "22%", cores: [{ n: "Core 0 (All-D)", share: 25 }, { n: "Core 1 (All-D)", share: 25 }, { n: "Core 2 (All-D)", share: 25 }, { n: "Core 3 (All-D)", share: 25 }] },
+      },
+    };
+    const d = profiles[sched][mix];
+    document.getElementById("ipd-os-kpis").innerHTML = `
+      <div class="demo-kpi"><span>Avg Turnaround</span><strong>${d.turn}</strong></div>
+      <div class="demo-kpi"><span>Queue Wait</span><strong>${d.wait}</strong></div>
+      <div class="demo-kpi"><span>Fairness</span><strong>${d.fair}</strong></div>
+      <div class="demo-kpi"><span>Short-Job Delay</span><strong>${d.starve}</strong></div>`;
+    document.getElementById("ipd-os-bars").innerHTML = d.cores.map(c =>
+      `<div class="os-bar-row"><span>${c.n}</span><div class="os-bar-track"><div class="os-bar-fill" style="width:${c.share * 2}%"></div></div><strong>${c.share}% CPU</strong></div>`
+    ).join("");
+  }
+
+  root.querySelectorAll(".demo-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.mode;
+      root.querySelectorAll(".demo-tab").forEach(b => {
+        b.classList.toggle("is-active", b === btn);
+        b.setAttribute("aria-selected", b === btn ? "true" : "false");
+      });
+      root.querySelectorAll(".demo-pane").forEach(p => { p.hidden = p.dataset.pane !== mode; });
+      if (mode === "nplayer") runNPlayer();
+      if (mode === "os") runOs();
+    });
+  });
+
+  document.getElementById("ipd-run-1v1").addEventListener("click", run1v1);
+  document.getElementById("ipd-match-a").addEventListener("change", renderTape);
+  document.getElementById("ipd-match-b").addEventListener("change", renderTape);
+  document.getElementById("ipd-run-np").addEventListener("click", runNPlayer);
+  document.getElementById("ipd-pg-b").addEventListener("input", runNPlayer);
+  document.getElementById("ipd-pg-c").addEventListener("input", runNPlayer);
+  document.getElementById("ipd-run-os").addEventListener("click", runOs);
+  document.getElementById("ipd-os-sched").addEventListener("change", runOs);
+  document.getElementById("ipd-os-mix").addEventListener("change", runOs);
+
+  run1v1();
+})();
+</script>

@@ -1,18 +1,21 @@
 ---
-title: Where to put the next defibrillator
-oneLiner: A ranked install queue for public defibrillators (AEDs) in Singapore, built so that each new device covers as many likely cardiac arrests as possible.
-status: live
-stack: [Python, Streamlit, PuLP, H3, OpenStreetMap]
+title: Singapore AED Siting Optimizer
+oneLiner: Ranked install queue for public defibrillators in Singapore maximizing marginal cardiac-arrest coverage with live pin/veto overrides.
+track: ai
+status: sandbox
+interactiveDemo: aed
+stack: [Python, PuLP, H3, OpenStreetMap, Streamlit]
 links:
-  demo: https://sgtdp-aed-intelligence-mqhejpdxwgtefbtcwz4gzy.streamlit.app/
   video: https://drive.google.com/drive/folders/16GgX-GL3ixS64YvcARlywA2eMAXyUuKW?usp=sharing
   code: https://github.com/COMPUTATION-NOT-FOUND/SGTDP-aed-intelligence
+cover: /images/aed.svg
+coverAlt: Toa Payoh coverage map showing existing AEDs, 126 m walking reach, and ranked optimal candidate sites.
+headlineMetric: "56.9% coverage vs 47.0% today · ≥ 99.3% of optimal"
 metrics:
   - "56.9% coverage vs 47.0% today"
   - "+9.2 pp over demand ranking"
   - "greedy ≥ 99.3% of optimal"
-  - "142 tests"
-sleeps: true
+  - "142 automated tests"
 featured: true
 order: 1
 ---
@@ -39,20 +42,21 @@ reaches?"
 - **Check.** An integer program (PuLP + CBC) solves the same problem exactly, as an oracle
   to measure how far the greedy queue is from optimal.
 - **People stay in charge.** Planners can pin or veto sites, and the tool shows the
-  *cost of the override* in lost coverage.
+  *cost of the override* in lost coverage—try it live in the interactive optimizer above.
 
 ## Result
 
-| | Coverage | Median distance to an AED |
+| Strategy | Coverage | Median distance to an AED |
 |---|---|---|
 | Do nothing | 47.04% | 145 m |
-| Rank by demand only | 47.67% | |
-| This queue | **56.90%** | **111 m** |
+| Rank by demand only | 47.67% | — |
+| Maximal-coverage queue | **56.90%** | **111 m** |
 
 The greedy queue reaches at least **99.3%** of the optimal coverage at every budget tested,
-across four planning areas. There are 142 automated tests.
+across four planning areas, backed by 142 automated tests.
 
 ## What I'd do next
 
-Use real walking routes instead of a detour factor, and add opening hours, since a device
-inside a building that closes at 6 pm does not cover a collapse at midnight.
+Use real walking routes instead of a detour factor, add building opening hours so 24/7
+access is modeled explicitly, and redeploy the full multi-district Streamlit app onto a
+persistent host.

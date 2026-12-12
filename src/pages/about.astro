@@ -3,29 +3,68 @@ import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import { SITE } from "../site";
 ---
-<Base title="About" description="Who I am and what I work with.">
-  <div class="prose" style="margin-top: 0">
-    <h1>About</h1>
-    <p class="lede">
-      I'm Muhammad Usman, a student at IBA Karachi. I like problems where a good algorithm
-      changes a real decision: where to place a defibrillator, which timetable to pick, which
-      forecast to trust.
-    </p>
+<Base title="About" description="Who I am, how I engineer software and AI systems, and the stack I work with.">
+  <section class="band band-grid page-hero">
+    <div class="wrap">
+      <span class="eyebrow">About · IBA Karachi</span>
+      <h1>Muhammad Usman</h1>
+      <p class="lede">
+        Computer Science student at IBA Karachi focused on problems where mathematical rigor and
+        clean software engineering change a real decision—from siting defibrillators and scheduling
+        courses to running verified processors and class-wide strategy tournaments.
+      </p>
+      <ul class="links">
+        {SITE.cv && <li><a class="button primary" href={SITE.cv}><Icon name="download" />Download CV (PDF)</a></li>}
+        <li><a class="button primary" href="/projects/"><Icon name="arrowRight" />Browse projects by track</a></li>
+        <li><a class="button" href={SITE.github} target="_blank" rel="noopener noreferrer"><Icon name="github" />GitHub</a></li>
+      </ul>
+    </div>
+  </section>
 
-    <h2>What I work with</h2>
-    <ul>
-      <li><strong>Languages:</strong> Python, TypeScript and JavaScript, C++, SQL</li>
-      <li><strong>Optimisation and ML:</strong> integer programming, CP-SAT, gradient boosting, retrieval-augmented generation</li>
-      <li><strong>Web:</strong> Next.js, Flask, Streamlit, static sites</li>
-      <li><strong>Data:</strong> Oracle, MongoDB, Firebase</li>
-    </ul>
+  <section class="band band-tinted">
+    <div class="wrap">
+      <div class="macro-head">
+        <div class="macro-title-group">
+          <span class="sec-num">01</span>
+          <div>
+            <h2>Technical Stack</h2>
+            <p class="macro-sub">Organized across AI Engineering, Software Engineering, and Systems.</p>
+          </div>
+        </div>
+      </div>
 
-    <h2>Links</h2>
-    <ul class="links">
-      {SITE.cv && <li><a class="button primary" href={SITE.cv}><Icon name="download" />Download CV (PDF)</a></li>}
-      <li><a class="button" href={SITE.github}><Icon name="github" />GitHub</a></li>
-      {SITE.linkedin && <li><a class="button" href={SITE.linkedin}><Icon name="linkedin" />LinkedIn</a></li>}
-      {SITE.email && <li><a class="button" href={`mailto:${SITE.email}`}><Icon name="mail" />Email</a></li>}
-    </ul>
-  </div>
+      <div class="domain-grid">
+        <div class="domain-card domain-ai">
+          <div class="domain-card-head">
+            <Icon name="sparkles" size={18} />
+            <h3>AI &amp; ML Engineering</h3>
+          </div>
+          <ul class="skill-chips">
+            <li>PyTorch</li><li>XGBoost</li><li>LightGBM</li><li>CatBoost</li>
+            <li>Optuna</li><li>PuLP / CBC</li><li>OR-Tools CP-SAT</li><li>RAG &amp; Evaluation</li><li>H3 Spatial</li>
+          </ul>
+        </div>
+        <div class="domain-card domain-swe">
+          <div class="domain-card-head">
+            <Icon name="layers" size={18} />
+            <h3>Software Engineering</h3>
+          </div>
+          <ul class="skill-chips">
+            <li>Python</li><li>TypeScript</li><li>Next.js</li><li>Flask &amp; HTMX</li>
+            <li>Oracle PL/SQL</li><li>MongoDB Atlas</li><li>Firebase</li><li>PyInstaller</li><li>Jest / Pytest</li>
+          </ul>
+        </div>
+        <div class="domain-card domain-systems">
+          <div class="domain-card-head">
+            <Icon name="cpu" size={18} />
+            <h3>Systems &amp; Algorithms</h3>
+          </div>
+          <ul class="skill-chips">
+            <li>C++17</li><li>WebAssembly</li><li>SystemVerilog</li><li>RISC-V (RV32I)</li>
+            <li>MPI</li><li>OpenMP</li><li>DAWG / Search</li><li>Docker &amp; Linux</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
 </Base>

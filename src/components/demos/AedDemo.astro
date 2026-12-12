@@ -1,0 +1,224 @@
+---
+// Interactive Singapore AED Maximal-Coverage Optimizer + Pin/Veto Override Simulator
+// Demonstrates the exact marginal-coverage greedy queue vs demand-only baseline
+// and live human-in-the-loop "cost of override" mechanics.
+---
+<section class="demo-box" id="aed-demo" aria-label="Interactive AED Siting Optimizer">
+  <div class="demo-head">
+    <div>
+      <span class="demo-eyebrow">Interactive Optimizer · Toa Payoh Sector Model (126 m Reach)</span>
+      <h2>Greedy Marginal Coverage &amp; Pin/Veto Cost of Override</h2>
+    </div>
+    <div class="demo-inline-inputs">
+      <label>New AED budget: <strong id="aed-k-val">4</strong>
+        <input type="range" id="aed-k" min="1" max="6" value="4" />
+      </label>
+      <button type="button" class="demo-reset-btn" id="aed-reset">Reset overrides</button>
+    </div>
+  </div>
+
+  <p class="demo-desc">
+    Existing AEDs (teal) cover the initial baseline of this Toa Payoh sector model. Click any candidate
+    building below to <strong>Pin</strong> (force install) or <strong>Veto</strong> (forbid install) and
+    watch the greedy queue re-solve and quantify the exact <em>cost of override</em>.
+  </p>
+
+  <div class="demo-kpi-row" id="aed-kpis"></div>
+
+  <div class="demo-split aed-split">
+    <div class="aed-map-wrap">
+      <svg id="aed-svg" viewBox="0 0 540 340" role="img" aria-label="Toa Payoh risk grid and candidate AED sites"></svg>
+      <div class="aed-legend">
+        <span><i class="leg-dot leg-exist"></i> Existing AED</span>
+        <span><i class="leg-dot leg-pick"></i> Greedy Queue Pick</span>
+        <span><i class="leg-dot leg-pin"></i> Pinned Site</span>
+        <span><i class="leg-dot leg-veto"></i> Vetoed Site</span>
+      </div>
+    </div>
+
+    <div>
+      <h3 class="demo-subhead">Candidate Sites (click to cycle: Auto → Pin → Veto)</h3>
+      <div class="demo-table-wrap">
+        <table class="demo-table" id="aed-table">
+          <thead>
+            <tr><th>Rank</th><th>Site</th><th>Marginal +</th><th>Status</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+(() => {
+  const root = document.getElementById("aed-demo");
+  if (!root) return;
+
+  // Deterministic sector grid of risk-weighted H3-style demand cells (scaled so existing covers ~47.0%)
+  const EXISTING = [
+    { x: 110, y: 95, label: "MRT Hub" },
+    { x: 245, y: 120, label: "Polyclinic" },
+    { x: 375, y: 105, label: "Sports Hall" },
+    { x: 175, y: 235, label: "Library" },
+  ];
+  const CANDIDATES = [
+    { id: "c1", name: "Lorong 4 Hawker", x: 320, y: 240 },
+    { id: "c2", name: "Blk 128 Void Deck", x: 455, y: 215 },
+    { id: "c3", name: "Lorong 1 Clinic", x: 75, y: 215 },
+    { id: "c4", name: "Blk 79 Community Club", x: 440, y: 95 },
+    { id: "c5", name: "Central Bus Interchange", x: 210, y: 160 },
+    { id: "c6", name: "Lorong 8 Market", x: 295, y: 175 },
+    { id: "c7", name: "Blk 45 Senior Care", x: 155, y: 65 },
+    { id: "c8", name: "East Park Pavilion", x: 485, y: 290 },
+  ];
+
+  const RADIUS = 88; // proportional to 126 m walking reach
+  const CELLS = [];
+  for (let gx = 40; gx <= 500; gx += 38) {
+    for (let gy = 38; gy <= 305; gy += 38) {
+      const offsetX = ((gy / 38) % 2) ? 19 : 0;
+      const x = gx + offsetX, y = gy;
+      // Risk peaks around residential blocks, hawker, and transit corridors
+      const risk = 1.0
+        + 2.4 * Math.exp(-((x - 320) ** 2 + (y - 240) ** 2) / 7200)
+        + 2.0 * Math.exp(-((x - 455) ** 2 + (y - 210) ** 2) / 6800)
+        + 1.8 * Math.exp(-((x - 195) ** 2 + (y - 145) ** 2) / 7500)
+        + 1.6 * Math.exp(-((x - 85) ** 2 + (y - 210) ** 2) / 6200);
+      const coveredByExisting = EXISTING.some(e => Math.hypot(e.x - x, e.y - y) <= RADIUS);
+      CELLS.push({ x, y, risk, coveredByExisting });
+    }
+  }
+  const TOTAL_RISK = CELLS.reduce((s, c) => s + c.risk, 0);
+  const BASE_COV = CELLS.filter(c => c.coveredByExisting).reduce((s, c) => s + c.risk, 0) / TOTAL_RISK;
+
+  // Map candidate -> covered cell indices
+  const CAND_COVERS = Object.fromEntries(CANDIDATES.map(cand => [
+    cand.id,
+    CELLS.map((cell, idx) => Math.hypot(cand.x - cell.x, cand.y - cell.y) <= RADIUS ? idx : -1).filter(i => i >= 0)
+  ]));
+
+  const overrides = {}; // id -> "pin" | "veto"
+
+  function solveGreedy(k, useOverrides) {
+    const covered = new Set(CELLS.map((c, i) => c.coveredByExisting ? i : -1).filter(i => i >= 0));
+    const chosen = [];
+    const pinned = useOverrides ? CANDIDATES.filter(c => overrides[c.id] === "pin") : [];
+    const vetoed = new Set(useOverrides ? CANDIDATES.filter(c => overrides[c.id] === "veto").map(c => c.id) : []);
+
+    for (const p of pinned.slice(0, k)) {
+      let gain = 0;
+      for (const idx of CAND_COVERS[p.id]) {
+        if (!covered.has(idx)) { covered.add(idx); gain += CELLS[idx].risk; }
+      }
+      chosen.push({ ...p, gain: gain / TOTAL_RISK, pinned: true });
+    }
+    while (chosen.length < k) {
+      let best = null, bestGain = -1;
+      for (const cand of CANDIDATES) {
+        if (vetoed.has(cand.id) || chosen.some(ch => ch.id === cand.id)) continue;
+        let gain = 0;
+        for (const idx of CAND_COVERS[cand.id]) if (!covered.has(idx)) gain += CELLS[idx].risk;
+        if (gain > bestGain) { bestGain = gain; best = cand; }
+      }
+      if (!best) break;
+      for (const idx of CAND_COVERS[best.id]) covered.add(idx);
+      chosen.push({ ...best, gain: bestGain / TOTAL_RISK, pinned: false });
+    }
+    const totalCov = Array.from(covered).reduce((s, i) => s + CELLS[i].risk, 0) / TOTAL_RISK;
+    return { chosen, covered, totalCov };
+  }
+
+  function solveDemandOnly(k) {
+    const byRawDemand = [...CANDIDATES].sort((a, b) => {
+      const ra = CAND_COVERS[a.id].reduce((s, i) => s + CELLS[i].risk, 0);
+      const rb = CAND_COVERS[b.id].reduce((s, i) => s + CELLS[i].risk, 0);
+      return rb - ra;
+    }).slice(0, k);
+    const covered = new Set(CELLS.map((c, i) => c.coveredByExisting ? i : -1).filter(i => i >= 0));
+    for (const c of byRawDemand) for (const idx of CAND_COVERS[c.id]) covered.add(idx);
+    return Array.from(covered).reduce((s, i) => s + CELLS[i].risk, 0) / TOTAL_RISK;
+  }
+
+  function cycleOverride(id) {
+    const cur = overrides[id];
+    if (!cur) overrides[id] = "pin";
+    else if (cur === "pin") overrides[id] = "veto";
+    else delete overrides[id];
+    render();
+  }
+
+  function render() {
+    const k = parseInt(document.getElementById("aed-k").value, 10);
+    document.getElementById("aed-k-val").textContent = String(k);
+    const optimal = solveGreedy(k, false);
+    const current = solveGreedy(k, true);
+    const demandCov = solveDemandOnly(k);
+    const overrideCost = Math.max(0, (optimal.totalCov - current.totalCov) * 100);
+    const vsDemand = (current.totalCov - demandCov) * 100;
+
+    document.getElementById("aed-kpis").innerHTML = `
+      <div class="demo-kpi"><span>Baseline (Existing)</span><strong>${(BASE_COV * 100).toFixed(1)}%</strong></div>
+      <div class="demo-kpi is-accent"><span>Queue Coverage (+${k})</span><strong>${(current.totalCov * 100).toFixed(1)}%</strong></div>
+      <div class="demo-kpi"><span>vs Demand-Only</span><strong>${vsDemand >= 0 ? "+" : ""}${vsDemand.toFixed(1)} pp</strong></div>
+      <div class="demo-kpi ${overrideCost > 0.05 ? "is-warn" : ""}"><span>Cost of Override</span><strong>${overrideCost > 0.05 ? "-" + overrideCost.toFixed(1) + " pp" : "0.0 pp"}</strong></div>`;
+
+    const chosenMap = Object.fromEntries(current.chosen.map((c, idx) => [c.id, { rank: idx + 1, gain: c.gain }]));
+
+    // Draw SVG
+    const svg = document.getElementById("aed-svg");
+    const hexes = CELLS.map((c, idx) => {
+      const cov = current.covered.has(idx);
+      const opacity = (0.18 + Math.min(0.65, (c.risk - 1) * 0.25)).toFixed(2);
+      const fill = cov ? "var(--demo-teal)" : "var(--demo-coral)";
+      return `<circle cx="${c.x}" cy="${c.y}" r="14" fill="${fill}" fill-opacity="${opacity}" stroke="var(--line)" stroke-width="0.7" />`;
+    }).join("");
+
+    const existRings = EXISTING.map(e =>
+      `<g><circle cx="${e.x}" cy="${e.y}" r="${RADIUS}" fill="none" stroke="var(--demo-teal)" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.55" />
+       <circle cx="${e.x}" cy="${e.y}" r="6" fill="var(--demo-teal)" stroke="var(--surface)" stroke-width="2" /></g>`
+    ).join("");
+
+    const candNodes = CANDIDATES.map(c => {
+      const st = overrides[c.id];
+      const pick = chosenMap[c.id];
+      const color = st === "veto" ? "var(--muted)" : st === "pin" ? "var(--demo-amber)" : pick ? "var(--accent)" : "var(--text)";
+      const ring = pick ? `<circle cx="${c.x}" cy="${c.y}" r="${RADIUS}" fill="var(--accent)" fill-opacity="0.08" stroke="${color}" stroke-width="1.6" />` : "";
+      const tag = pick ? `#${pick.rank}` : st === "veto" ? "×" : "+";
+      return `<g class="aed-node" data-id="${c.id}" style="cursor:pointer">
+        ${ring}
+        <circle cx="${c.x}" cy="${c.y}" r="12" fill="${color}" stroke="var(--surface)" stroke-width="2" />
+        <text x="${c.x}" y="${c.y + 4}" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="var(--mono)">${tag}</text>
+      </g>`;
+    }).join("");
+
+    svg.innerHTML = hexes + existRings + candNodes;
+    svg.querySelectorAll(".aed-node").forEach(el => el.addEventListener("click", () => cycleOverride(el.dataset.id)));
+
+    const sortedRows = [...CANDIDATES].sort((a, b) => {
+      const ra = chosenMap[a.id]?.rank ?? 99;
+      const rb = chosenMap[b.id]?.rank ?? 99;
+      return ra - rb;
+    });
+    root.querySelector("#aed-table tbody").innerHTML = sortedRows.map(c => {
+      const pick = chosenMap[c.id];
+      const st = overrides[c.id] || "auto";
+      const badge = st === "pin" ? `<span class="pill-pin">Pinned</span>` : st === "veto" ? `<span class="pill-veto">Vetoed</span>` : pick ? `<span class="pill-pick">Selected</span>` : `<span class="pill-idle">Idle</span>`;
+      return `<tr data-id="${c.id}" class="is-clickable ${pick ? "is-top" : ""}">
+        <td>${pick ? "#" + pick.rank : "—"}</td>
+        <td><strong>${c.name}</strong></td>
+        <td>${pick ? "+" + (pick.gain * 100).toFixed(1) + " pp" : "—"}</td>
+        <td>${badge}</td>
+      </tr>`;
+    }).join("");
+    root.querySelectorAll("#aed-table tbody tr").forEach(tr => tr.addEventListener("click", () => cycleOverride(tr.dataset.id)));
+  }
+
+  document.getElementById("aed-k").addEventListener("input", render);
+  document.getElementById("aed-reset").addEventListener("click", () => {
+    for (const k of Object.keys(overrides)) delete overrides[k];
+    render();
+  });
+  render();
+})();
+</script>

@@ -4,56 +4,136 @@ import Base from "../../layouts/Base.astro";
 import StatusBadge from "../../components/StatusBadge.astro";
 import ProjectLinks from "../../components/ProjectLinks.astro";
 import Icon from "../../components/Icon.astro";
-import { showDraft } from "../../site";
+import IpdDemo from "../../components/demos/IpdDemo.astro";
+import AedDemo from "../../components/demos/AedDemo.astro";
+import RpiClusterDemo from "../../components/demos/RpiClusterDemo.astro";
+import HollowKnightDemo from "../../components/demos/HollowKnightDemo.astro";
+import { TRACKS, showDraft } from "../../site";
 
 export async function getStaticPaths() {
-  const projects = await getCollection("projects");
-  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+  const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      prev: index > 0 ? projects[index - 1] : null,
+      next: index < projects.length - 1 ? projects[index + 1] : null,
+    },
+  }));
 }
 
-const { project } = Astro.props as { project: CollectionEntry<"projects"> };
-const { title, oneLiner, status, stack, links, cover, coverAlt, metrics, credit, sleeps, stale, staleNote } = project.data;
+const { project, prev, next } = Astro.props as {
+  project: CollectionEntry<"projects">;
+  prev: CollectionEntry<"projects"> | null;
+  next: CollectionEntry<"projects"> | null;
+};
+const {
+  title,
+  oneLiner,
+  track,
+  status,
+  interactiveDemo,
+  stack,
+  links,
+  cover,
+  coverAlt,
+  metrics,
+  credit,
+  sleeps,
+  stale,
+  staleNote,
+} = project.data;
 const { Content } = await render(project);
+const trackInfo = TRACKS[track];
 
-// A write-up link to a draft post would 404 on the live site, so drop it until the post is published.
 const visiblePosts = new Set(
   (await getCollection("blog", ({ data }) => showDraft(data.draft))).map((p) => `/blog/${p.id}/`),
 );
 const shownLinks = links.writeup && !visiblePosts.has(links.writeup) ? { ...links, writeup: undefined } : links;
 ---
 <Base title={title} description={oneLiner}>
-  <a class="back" href="/projects/"><Icon name="arrowLeft" />All projects</a>
-  <header class="project-head">
-    <div class="badge-row">
-      <StatusBadge status={status} />
-      {stale && <span class="badge badge-stale"><span class="dot" aria-hidden="true"></span>Stale</span>}
-    </div>
-    <h1 style="margin-top: 0.75rem">{title}</h1>
-    <p class="lede">{oneLiner}</p>
-    {credit && <p class="credit">{credit}</p>}
-    <ul class="tags">{stack.map((s) => <li>{s}</li>)}</ul>
-    <ProjectLinks links={shownLinks} sleeps={sleeps} />
-  </header>
+  <section class={`band band-grid case-hero case-hero-${track}`}>
+    <div class="wrap">
+      <a class="back" href={`/projects/#${track}`}><Icon name="arrowLeft" size={15} /> Back to {trackInfo.label}</a>
 
-  {stale && (
-    <aside class="stale-notice" aria-label="Stale project">
-      <Icon name="history" size={18} />
-      <div>
-        <strong>Stale: released as is.</strong>
-        <p>{staleNote ?? "Older work, published as it was submitted. It needs a rework before it reflects how I would build it today."}</p>
+      <div class="case-banner">
+        <div class="badge-row">
+          <span class={`track-pill track-pill-${track}`}>{trackInfo.num} · {trackInfo.label}</span>
+          <StatusBadge status={status} />
+          {stale && <span class="badge badge-stale"><span class="dot" aria-hidden="true"></span>Course Baseline</span>}
+        </div>
+
+        <h1>{title}</h1>
+        <p class="lede">{oneLiner}</p>
+        {credit && <p class="credit">{credit}</p>}
+
+        <ul class="tags">{stack.map((s) => <li>{s}</li>)}</ul>
+        <ProjectLinks links={shownLinks} sleeps={sleeps} hasSandbox={Boolean(interactiveDemo)} />
       </div>
-    </aside>
+
+      {metrics.length > 0 && (
+        <ul class="metric-strip">
+          {metrics.map((m) => <li>{m}</li>)}
+        </ul>
+      )}
+
+      {stale && (
+        <aside class="stale-notice" aria-label="Course baseline notice">
+          <Icon name="history" size={18} />
+          <div>
+            <strong>Released as submitted (honest baseline).</strong>
+            <p>{staleNote ?? "Older work published as submitted with revised documentation."}</p>
+          </div>
+        </aside>
+      )}
+    </div>
+  </section>
+
+  {interactiveDemo && (
+    <section class="band band-tinted demo-band" id="interactive-demo">
+      <div class="wrap">
+        {interactiveDemo === "ipd" && <IpdDemo />}
+        {interactiveDemo === "aed" && <AedDemo />}
+        {interactiveDemo === "rpi" && <RpiClusterDemo />}
+        {interactiveDemo === "hk" && <HollowKnightDemo />}
+      </div>
+    </section>
   )}
 
-  {metrics.length > 0 && <ul class="metric-strip">{metrics.map((m) => <li>{m}</li>)}</ul>}
+  <section class="band case-body-band">
+    <div class="wrap case-body-wrap">
+      {cover && !interactiveDemo && (
+        <figure class="cover">
+          <img src={cover} alt={coverAlt ?? `Screenshot of ${title}`} loading="eager" decoding="async" />
+          {coverAlt && <figcaption>{coverAlt}</figcaption>}
+        </figure>
+      )}
 
-  {cover && (
-    <figure class="cover">
-      <img src={cover} alt={coverAlt ?? `Screenshot of ${title}`} loading="lazy" decoding="async" />
-    </figure>
-  )}
+      {cover && interactiveDemo && cover.endsWith(".jpg") && (
+        <figure class="cover">
+          <img src={cover} alt={coverAlt ?? `Screenshot of ${title}`} loading="lazy" decoding="async" />
+          {coverAlt && <figcaption>{coverAlt}</figcaption>}
+        </figure>
+      )}
 
-  <article class="prose">
-    <Content />
-  </article>
+      <article class="prose">
+        <Content />
+      </article>
+
+      <nav class="case-pager" aria-label="Adjacent projects">
+        {prev ? (
+          <a href={`/projects/${prev.id}/`} class="pager-card">
+            <span class="pager-dir"><Icon name="arrowLeft" size={14} /> Previous project</span>
+            <strong>{prev.data.title}</strong>
+          </a>
+        ) : <div />}
+        {next ? (
+          <a href={`/projects/${next.id}/`} class="pager-card pager-next">
+            <span class="pager-dir">Next project <Icon name="arrowRight" size={14} /></span>
+            <strong>{next.data.title}</strong>
+          </a>
+        ) : <div />}
+      </nav>
+    </div>
+  </section>
 </Base>

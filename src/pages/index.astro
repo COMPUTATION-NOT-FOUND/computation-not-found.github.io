@@ -3,55 +3,222 @@ import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import Icon from "../components/Icon.astro";
-import { SITE, showDraft, formatDate } from "../site";
+import { SITE, TRACKS, TRACK_ORDER, showDraft, formatDate } from "../site";
 
 const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
-const featured = projects.filter((p) => p.data.featured).slice(0, 3);
+const counts = {
+  ai: projects.filter((p) => p.data.track === "ai").length,
+  swe: projects.filter((p) => p.data.track === "swe").length,
+  systems: projects.filter((p) => p.data.track === "systems").length,
+};
 const posts = (await getCollection("blog", ({ data }) => showDraft(data.draft)))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 ---
 <Base>
-  <section class="intro">
-    <p class="eyebrow">Portfolio</p>
-    <h1>I build tools that make decisions clearer, and I check that they work.</h1>
-    <p class="lede">
-      I'm Muhammad Usman, a student at IBA Karachi. Below are things I've built: a planner for where
-      to put defibrillators, an air-quality forecaster that retrains itself every day, processor
-      simulators, and an app a whole class used for a strategy competition.
-    </p>
-    <div class="intro-links">
-      <a class="button primary" href="/projects/"><Icon name="arrowRight" />All projects</a>
-      <a class="button" href={SITE.github}><Icon name="github" />GitHub</a>
-      <a class="button" href="/about/"><Icon name="file" />About</a>
+  <!-- HERO BAND -->
+  <section class="band band-grid hero-band">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="hero-eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          IBA Karachi · Computer Science
+        </span>
+        <h1 class="hero-title">
+          <span class="title-solid">AI &amp; Software</span>
+          <span class="title-accent">Engineer</span>
+          <span class="title-sub">building tools that prove they work.</span>
+        </h1>
+        <p class="hero-lede">
+          I'm <strong>Muhammad Usman</strong>. I build applied AI pipelines, full-stack software
+          platforms, and low-level hardware simulators—each backed by live demos, interactive
+          sandboxes, and automated verification.
+        </p>
+        <div class="hero-cta">
+          <a class="button primary lg" href="/projects/">
+            Explore all {projects.length} projects <Icon name="arrowRight" size={16} />
+          </a>
+          <a class="button lg" href="#selected-work">
+            Jump to demos
+          </a>
+          <a class="button lg ghost" href={SITE.github} target="_blank" rel="noopener noreferrer">
+            <Icon name="github" size={16} /> GitHub
+          </a>
+        </div>
+        <dl class="proof-row">
+          <div class="proof-chip">
+            <dt>{projects.length}</dt>
+            <dd>Shipped Projects</dd>
+          </div>
+          <div class="proof-chip">
+            <dt>{projects.length}/{projects.length}</dt>
+            <dd>Live &amp; Sandbox Demos</dd>
+          </div>
+          <div class="proof-chip">
+            <dt>1,000+</dt>
+            <dd>Automated Tests</dd>
+          </div>
+        </dl>
+      </div>
+
+      <aside class="track-deck" aria-label="Engineering tracks">
+        {TRACK_ORDER.map((id) => {
+          const t = TRACKS[id];
+          return (
+            <a href={`/projects/#${id}`} class={`deck-card deck-${id}`}>
+              <div class="deck-top">
+                <span class="deck-num">{t.num}</span>
+                <span class="deck-count">{counts[id]} projects</span>
+              </div>
+              <h2>{t.label}</h2>
+              <p>{t.tagline}</p>
+              <span class="deck-go">Browse track <Icon name="arrowRight" size={14} /></span>
+            </a>
+          );
+        })}
+      </aside>
     </div>
   </section>
 
-  <div class="section-head">
-    <h2>Featured</h2>
-    <a href="/projects/">All {projects.length} projects <Icon name="arrowRight" /></a>
-  </div>
-  <div class="grid">
-    {featured.map((p) => <ProjectCard project={p} />)}
-  </div>
+  <!-- 01 · SELECTED WORK (INTERACTIVE TRACK TABS) -->
+  <section class="band band-tinted" id="selected-work">
+    <div class="wrap">
+      <div class="macro-head">
+        <div class="macro-title-group">
+          <span class="sec-num">01</span>
+          <div>
+            <h2>Selected Work</h2>
+            <p class="macro-sub">Filter by engineering track or open any live demo directly from the card.</p>
+          </div>
+        </div>
+        <a href="/projects/" class="button">
+          View all {projects.length} by track <Icon name="arrowRight" size={15} />
+        </a>
+      </div>
+
+      <div class="filter-bar" role="tablist" aria-label="Filter projects by engineering track" id="home-track-tabs">
+        <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="featured">
+          Featured <span>6</span>
+        </button>
+        <button type="button" class="filter-tab tab-ai" role="tab" aria-selected="false" data-filter="ai">
+          AI &amp; ML Engineering <span>{counts.ai}</span>
+        </button>
+        <button type="button" class="filter-tab tab-swe" role="tab" aria-selected="false" data-filter="swe">
+          Software Engineering <span>{counts.swe}</span>
+        </button>
+        <button type="button" class="filter-tab tab-systems" role="tab" aria-selected="false" data-filter="systems">
+          Systems &amp; Algorithms <span>{counts.systems}</span>
+        </button>
+      </div>
+
+      <div class="project-grid" id="home-project-grid">
+        {projects.map((p) => <ProjectCard project={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 · WHAT I BUILD (STRUCTURED DOMAIN MATRIX) -->
+  <section class="band band-grid" id="domains">
+    <div class="wrap">
+      <div class="macro-head">
+        <div class="macro-title-group">
+          <span class="sec-num sec-num-swe">02</span>
+          <div>
+            <h2>Engineering Focus</h2>
+            <p class="macro-sub">How my work splits across AI engineering, full-stack software, and systems.</p>
+          </div>
+        </div>
+        <a href="/about/" class="button">About &amp; stack <Icon name="arrowRight" size={15} /></a>
+      </div>
+
+      <div class="domain-grid">
+        <div class="domain-card domain-ai">
+          <div class="domain-card-head">
+            <Icon name="sparkles" size={18} />
+            <h3>AI &amp; ML Engineering</h3>
+          </div>
+          <p class="domain-copy">Applied optimization, automated forecasting pipelines, statute-grounded RAG, and PyTorch imitation learning.</p>
+          <ul class="skill-chips">
+            <li>PyTorch</li><li>XGBoost / LightGBM</li><li>CatBoost</li><li>Optuna</li>
+            <li>PuLP / OR-Tools</li><li>RAG &amp; Citations</li><li>H3 Spatial</li><li>GitHub Actions MLOps</li>
+          </ul>
+        </div>
+
+        <div class="domain-card domain-swe">
+          <div class="domain-card-head">
+            <Icon name="layers" size={18} />
+            <h3>Software Engineering</h3>
+          </div>
+          <p class="domain-copy">End-to-end web and desktop systems with normalized SQL schemas, role-based access, sandboxing, and test suites.</p>
+          <ul class="skill-chips">
+            <li>TypeScript / Next.js</li><li>Python / Flask</li><li>HTMX &amp; Tailwind</li><li>Oracle PL/SQL</li>
+            <li>MongoDB Atlas</li><li>Firebase &amp; Rules</li><li>PyInstaller CI</li><li>Jest &amp; Pytest</li>
+          </ul>
+        </div>
+
+        <div class="domain-card domain-systems">
+          <div class="domain-card-head">
+            <Icon name="cpu" size={18} />
+            <h3>Systems &amp; Algorithms</h3>
+          </div>
+          <p class="domain-copy">RTL-verified processor pipelines, compressed C++17 WebAssembly search engines, and distributed MPI edge clusters.</p>
+          <ul class="skill-chips">
+            <li>C++17</li><li>WebAssembly (Emscripten)</li><li>SystemVerilog RTL</li><li>RISC-V (RV32I)</li>
+            <li>MPI &amp; OpenMP</li><li>DAWG / Automata</li><li>Linux &amp; Docker</li><li>Icarus Verilog</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
 
   {posts.length > 0 && (
-    <>
-      <div class="section-head">
-        <h2>Writing</h2>
-        <a href="/blog/">All posts <Icon name="arrowRight" /></a>
-      </div>
-      <ul class="post-list">
-        {posts.map((post) => (
-          <li>
-            <a href={`/blog/${post.id}/`}>{post.data.title}</a>
-            <div class="post-meta">
-              <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-              {post.data.draft && <span class="draft-flag">Draft (hidden on the live site)</span>}
+    <section class="band band-tinted">
+      <div class="wrap">
+        <div class="macro-head">
+          <div class="macro-title-group">
+            <span class="sec-num sec-num-systems">03</span>
+            <div>
+              <h2>Engineering Notes</h2>
+              <p class="macro-sub">Deep dives on bugs found, benchmarks, and architecture trade-offs.</p>
             </div>
-          </li>
-        ))}
-      </ul>
-    </>
+          </div>
+          <a href="/blog/" class="button">All posts <Icon name="arrowRight" size={15} /></a>
+        </div>
+        <ul class="post-list">
+          {posts.map((post) => (
+            <li>
+              <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+              <div class="post-meta">
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                {post.data.draft && <span class="draft-flag">Draft (dev only)</span>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   )}
 </Base>
+
+<script is:inline>
+(() => {
+  const tabs = document.querySelectorAll("#home-track-tabs .filter-tab");
+  const cards = document.querySelectorAll("#home-project-grid .p-card");
+  if (!tabs.length || !cards.length) return;
+
+  function apply(filter) {
+    tabs.forEach((t) => {
+      const on = t.dataset.filter === filter;
+      t.classList.toggle("is-active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    cards.forEach((c) => {
+      const show = filter === "featured" ? c.dataset.featured === "1" : c.dataset.track === filter;
+      c.hidden = !show;
+    });
+  }
+
+  tabs.forEach((t) => t.addEventListener("click", () => apply(t.dataset.filter)));
+  apply("featured");
+})();
+</script>

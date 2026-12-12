@@ -30,6 +30,11 @@ that followed, and whether invoices were paid.
 
 ## Result
 
+The whole chain, from proposal to project manager to developer to completed project to
+invoice to payment, runs end to end on Oracle. A stored procedure refuses to complete a project
+while any task is open, and never invoices it twice. The seeded company has 1 admin, 4 project managers, 15 developers, 12 clients
+and 22 proposals at every stage, and the public demo serves a recording of that data, so
+visitors can sign in as any role without a database behind it.
 
 ## What I'd do next
 

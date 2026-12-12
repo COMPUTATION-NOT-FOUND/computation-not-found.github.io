@@ -1,14 +1,16 @@
 ---
 title: Pakistan tax law Q&A
 oneLiner: Ask a question about Pakistan's income tax or sales tax law and get an answer that cites the exact sections it used.
-status: soon
+status: live
 stack: [Python, RAG, Gradio, Hugging Face Spaces]
 links:
+  demo: https://huggingface.co/spaces/COMPUTATION-NOT-FOUND/pakistan-tax-rag
   writeup: /blog/pakistan-tax-qa/
 metrics:
   - "3,950 sections and sub-units"
   - "234 definitions"
   - "20/20 on the test set (local model)"
+sleeps: true
 order: 6
 ---
 
